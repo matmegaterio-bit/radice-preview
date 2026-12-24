@@ -120,17 +120,17 @@ const FONTI =
   "verificato": "2026-12-18"
  },
  "albicocco.ph": {
-  "cit": "Apricot Standard: 15–25 H, 20 W. Dwarf: 8–10 H & W. Loamy soil. Does not do well in poorly drained soil. pH 6.0–7.0.",
+  "cit": "The soil pH should be 6.0-7.0 for plums, cherries and apricots.",
   "lv": "fonte",
-  "nota": "Intervallo di pH ottimale per albicocco in suolo franco ben drenato.",
-  "punto": "Tabella Site and cultural considerations for several backyard fruit trees, riga Apricot",
-  "ref": "Brown D., Plotkowski D., MSU Extension, 2024",
-  "url": "https://www.canr.msu.edu/resources/considerations_for_growing_backyard_tree_fruit",
+  "nota": "Intervallo di pH ottimale per albicocco (UNH Cooperative Extension, frase unica per susino, ciliegio e albicocco; sostituisce fonte MSU bloccata 403).",
+  "punto": "Sezione Soil and Site",
+  "ref": "UNH Cooperative Extension, Growing Fruits: Growing Plums, Cherries and Apricots in NH Home Orchards (fact sheet)",
+  "url": "https://extension.unh.edu/resource/growing-fruits-growing-plums-cherries-and-apricots-nh-home-orchards-fact-sheet",
   "valore": [
    6.0,
    7.0
   ],
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "albicocco.profondita_cm": {
   "cit": "Apricots, Peaches, Stone Fruit 1.0-2.0",
@@ -510,17 +510,17 @@ const FONTI =
   "verificato": "2026-12-18"
  },
  "ciliegio.ph": {
-  "cit": "Sweet cherry ... Well-drained loam or sandy soil. Will not tolerate clayey or poorly drained soil. pH 6.0–7.0.",
+  "cit": "The soil pH should be 6.0-7.0 for plums, cherries and apricots.",
   "lv": "fonte",
-  "nota": "Intervallo di pH ottimale per ciliegio dolce in suolo franco o sabbioso ben drenato.",
-  "punto": "Tabella Site and soil requirements – Sweet cherry",
-  "ref": "Brown D., Plotkowski D., MSU Extension, 2024",
-  "url": "https://www.canr.msu.edu/resources/considerations_for_growing_backyard_tree_fruit",
+  "nota": "Intervallo di pH ottimale per ciliegio (UNH Cooperative Extension, frase unica per susino, ciliegio e albicocco; sostituisce fonte MSU bloccata 403).",
+  "punto": "Sezione Soil and Site",
+  "ref": "UNH Cooperative Extension, Growing Fruits: Growing Plums, Cherries and Apricots in NH Home Orchards (fact sheet)",
+  "url": "https://extension.unh.edu/resource/growing-fruits-growing-plums-cherries-and-apricots-nh-home-orchards-fact-sheet",
   "valore": [
    6.0,
    7.0
   ],
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "ciliegio.profondita_cm": {
   "cit": "Apples, Cherries, Pears 1.0-2.0",
@@ -1481,14 +1481,18 @@ const FONTI =
   "verificato": null
  },
  "melo.ch": {
-  "cit": "Most apple trees require 500 to 1,000 hours of chill to break dormancy, or 20 to 40 chill days.",
+  "cit": "most apple varieties that are not \"low-chill\" will require between 500-1000 chilling hours below 45°F",
   "lv": "calc",
-  "nota": "Punto medio di 500–1.000 ore di freddo per la maggior parte delle cultivar di melo; varietà tardive arrivano a 1.200–1.500 h.",
-  "punto": "Scheda Apple – Chill hours",
-  "ref": "UC Master Gardeners of Marin County (UC ANR), Apple, s.d.",
-  "url": "https://ucanr.edu/site/uc-marin-master-gardeners/document/apple",
+  "nota": "Punto medio di 500–1.000 ore di freddo (< 45 °F / 7,2 °C) per la maggior parte delle cultivar di melo non low-chill.",
+  "punto": "Articolo Spring 2018 weather, paragrafo chill hours",
+  "range": [
+   500,
+   1000
+  ],
+  "ref": "UC ANR Foothill Fodder, 23 aprile 2018",
+  "url": "https://ucanr.edu/blog/foothill-fodder/article/spring-2018-weather-confounds-lack-chill-trees-frost-damage-grapes",
   "valore": 750,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "melo.kc": {
   "cit": "Apples, Cherries, Pears ... no ground cover, killing frost 0.45 0.95 0.70",
@@ -1755,10 +1759,10 @@ const FONTI =
   "verificato": "2026-12-24"
  },
  "olivo.tmin": {
-  "cit": "The 'Frantoio' is one of the most successful olive trees for the Pacific Northwest. Touted as the hardiest olive for our climate, 10° F or below",
+  "cit": "Touted as the hardiest olive for our climate, 10° F or below and apparently gains cold hardiness the older it gets.",
   "lv": "calc",
-  "nota": "Soglia di rusticità invernale per olivo cultivar rustica 'Frantoio': (10 - 32) x 5/9 = -12,2 °C (10 °F; coerente con zona USDA 8a).",
-  "punto": "Articolo March 2019 Plant Profile: Olea europaea 'Frantoio'",
+  "nota": "Sospesa con riserva agronomica: 10 °F = -12,2 °C è indicazione di rusticità della sola cultivar Frantoio a Seattle («10° F or below»), non soglia generale di danno da gelo per Olea europaea; cercare fonte extension .edu sulla soglia di danno.",
+  "punto": "Primo paragrafo del post March 2019 Plant Profile: Olea europaea 'Frantoio'",
   "ref": "Zuckerman D., University of Washington Botanic Gardens, 2019",
   "url": "https://botanicgardens.uw.edu/about/blog/2019/03/08/march-2019-plant-profile-olea-europaea-frantoio/",
   "valore": -12.2,
@@ -2538,17 +2542,17 @@ const FONTI =
   "verificato": "2026-12-05"
  },
  "trombetta.ph": {
-  "cit": "Pumpkins and squash (Cucurbita moschata, maxima and pepo) ... The ideal soil pH for squash is 6.0-6.8.",
+  "cit": "Winter squash thrives in well-drained, fertile soils with a pH between 6.0 and 6.8.",
   "lv": "fonte",
-  "nota": "Intervallo di pH ideale per zucca trombetta / Cucurbita moschata.",
-  "punto": "Sezione Pumpkins and squash – Soil fertility",
-  "ref": "Hoidal N. et al., UMN Extension, 2024",
-  "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/growing-staple-vegetables-from-around-the-world-in-minnesota",
+  "nota": "Intervallo di pH per zucche invernali (winter squash in generale, applicato a zucca trombetta / Cucurbita moschata; fonte PSU in sostituzione di UMN bloccata 403).",
+  "punto": "Sezione Winter Squash in the Garden",
+  "ref": "Marquesen S., Socko J., Penn State Extension, Pumpkins and Winter Squash in the Garden and the Kitchen, 2025",
+  "url": "https://extension.psu.edu/pumpkins-and-winter-squash-in-the-garden-and-the-kitchen",
   "valore": [
    6.0,
    6.8
   ],
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "trombetta.profondita_cm": {
   "cit": "Pumpkin, Winter Squash 1.0-1.5",
@@ -2593,14 +2597,14 @@ const FONTI =
   "verificato": null
  },
  "vite.ch": {
-  "cit": "most apple varieties that are not \"low-chill\" will require between 500-1000 chilling hours below 45°F, while most grapes will need less than 200 chill hours.",
+  "cit": "most grapes will need less than 200 chill hours",
   "lv": "fonte",
-  "nota": "Soglia superiore tipica (< 200 ore sotto 7,2 °C / 45 °F) per la maggior parte dei vitigni.",
-  "punto": "Articolo Spring 2018 weather / Chill hours",
-  "ref": "UC ANR Foothill Fodder, 2018",
+  "nota": "Soglia superiore tipica (< 200 ore di freddo sotto 45 °F / 7,2 °C) per la maggior parte dei vitigni; senza campo range perché la fonte indica solo un limite superiore.",
+  "punto": "Articolo Spring 2018 weather, paragrafo chill hours",
+  "ref": "UC ANR Foothill Fodder, 23 aprile 2018",
   "url": "https://ucanr.edu/blog/foothill-fodder/article/spring-2018-weather-confounds-lack-chill-trees-frost-damage-grapes",
   "valore": 200,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "vite.kc": {
   "cit": "Grapes and Berries ... Wine 0.30 0.70 0.45",
