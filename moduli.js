@@ -69,6 +69,13 @@ window.RADICE_MODULI = (function () {
     return f.valore;
   }
 
+  function frange(key) {
+    var f = fe(key);
+    if (!f || !Array.isArray(f.range) || f.range.length < 2) return null;
+    var lo = +f.range[0], hi = +f.range[1];
+    return (Number.isFinite(lo) && Number.isFinite(hi) && lo <= hi) ? [lo, hi] : null;
+  }
+
   function badge(key, fallbackLv, fallbackTip) {
     var f = fe(key);
     if (!f) {
@@ -95,7 +102,7 @@ window.RADICE_MODULI = (function () {
   function defaultFieldData() {
     return {
       scen: "medio",
-      suolo: { rootCm: 30, percMmH: "", targetPh: "" },
+      suolo: { rootCm: 30, percMmH: "", targetPh: "", schedaSp: "" },
       pioggia: { roofM2: 40, eventsMonth: 4, userLossPerc: 0 },
       compost: { scarti: 10, sfalci: 5, foglie: 8, paglia: 4, cippato: 2, volL: 200 },
       lombrico: { wormKg: 0.5, areaM2: 0.4, scrapsKgWeek: 1.5 },
@@ -753,6 +760,382 @@ window.RADICE_MODULI = (function () {
   }
 
   /* =========================================================================
+     8B · METODO M1 – SCHEDA TERRENO IDEALE E INTERVALLI DI PLAUSIBILITÀ/CONFIDENZA
+     ========================================================================= */
+  var T_CRIT_95 = {
+    1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571,
+    6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
+    11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131,
+    16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086,
+    21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060,
+    26: 2.056, 27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042
+  };
+
+  function tCrit95(df) {
+    if (df <= 0) return null;
+    if (df <= 30) return T_CRIT_95[df];
+    return 1.96;
+  }
+
+  /* Shrinkage empirico (base quant, riusabile anche per Investimenti):
+     w = n / (n + k) con k = 3 dichiarato; semi-ampiezza scalata di 1 / sqrt(1 + n/k). */
+  function shrinkageEstimate(muFonte, rangeFonte, obsArray, kOpt) {
+    var k = Number.isFinite(+kOpt) && +kOpt > 0 ? +kOpt : 3;
+    var obs = Array.isArray(obsArray)
+      ? obsArray.map(function (x) { return +x; }).filter(function (x) { return Number.isFinite(x) && x >= 0; })
+      : [];
+    var n = obs.length;
+    var hasRange = Array.isArray(rangeFonte) && rangeFonte.length >= 2 &&
+      Number.isFinite(+rangeFonte[0]) && Number.isFinite(+rangeFonte[1]);
+    var mu0 = Number.isFinite(+muFonte) ? +muFonte : (hasRange ? (+rangeFonte[0] + +rangeFonte[1]) / 2 : null);
+
+    if (n === 0) {
+      return {
+        n: 0,
+        k: k,
+        w: 0,
+        mu: mu0,
+        range: hasRange ? [+rangeFonte[0], +rangeFonte[1]] : null,
+        ci95: null,
+        meanObs: null,
+        label: "Intervallo di plausibilità (da fonti/scenari)"
+      };
+    }
+
+    var meanObs = sum(obs) / n;
+    var w = n / (n + k);
+    var muPost = mu0 != null ? (1 - w) * mu0 + w * meanObs : meanObs;
+
+    var postRange = null;
+    if (hasRange) {
+      var half = Math.max(0, (+rangeFonte[1] - +rangeFonte[0]) / 2);
+      var scaledHalf = half / Math.sqrt(1 + n / k);
+      postRange = [Math.max(0, muPost - scaledHalf), muPost + scaledHalf];
+    }
+
+    var ci95 = null;
+    if (n >= 3) {
+      var sq = 0;
+      for (var i = 0; i < n; i++) {
+        var d = obs[i] - meanObs;
+        sq += d * d;
+      }
+      var sd = Math.sqrt(sq / (n - 1));
+      var se = sd / Math.sqrt(n);
+      var t = tCrit95(n - 1);
+      if (t != null) {
+        ci95 = [Math.max(0, meanObs - t * se), meanObs + t * se];
+      }
+    }
+
+    return {
+      n: n,
+      k: k,
+      w: w,
+      mu: muPost,
+      range: postRange,
+      ci95: ci95,
+      meanObs: meanObs,
+      label: "Stima aggiornata con i tuoi raccolti (shrinkage n=" + n + ", k=" + k + ")"
+    };
+  }
+
+  function medianOf(arr) {
+    var s = arr.slice().sort(function (a, b) { return a - b; });
+    var n = s.length;
+    if (!n) return null;
+    var m = Math.floor(n / 2);
+    return n % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  function calcSchedaTerreno(F, spId, opts) {
+    var spMap = getSP();
+    var sp = spId && spMap[spId] ? spMap[spId] : null;
+    var s = (F && F.soil) || { sand: 40, silt: 40, clay: 20, ph: 6.8, so: 2, drain: "medio", depth: 50 };
+    var act = (F && F.act) || {};
+    var fd = F ? fieldData(F.id) : defaultFieldData();
+    var o = Object.assign({}, fd.suolo || {}, opts || {});
+    var phEff = s.ph + (act.calce ? 0.5 : 0) - (act.zolfo ? 0.3 : 0);
+
+    /* 1. pH */
+    var phKey = sp ? sp.id + ".ph" : "suolo.ph_orto_ottimale";
+    var phVer = fv(phKey);
+    var phRefGen = fv("suolo.ph_orto_ottimale");
+    var phRange = Array.isArray(phVer)
+      ? phVer
+      : (sp && sp.par && Array.isArray(sp.par.ph) ? sp.par.ph : phRefGen);
+    var phIsVer = Array.isArray(phVer);
+    var phStatus = "mid", phLabel = "Da verificare", phAction = "Verifica il pH con un'analisi del suolo.";
+    if (Array.isArray(phRange)) {
+      var suoloMid = calcSuolo(F, Object.assign({}, o, { targetPh: (phRange[0] + phRange[1]) / 2 }));
+      if (phEff >= phRange[0] && phEff <= phRange[1]) {
+        phStatus = "good"; phLabel = "OK";
+        phAction = "Nessuna correzione necessaria.";
+      } else if (phEff >= phRange[0] - 0.3 && phEff <= phRange[1] + 0.3) {
+        phStatus = "mid"; phLabel = "Al limite";
+        phAction = phEff < phRange[0]
+          ? (suoloMid.calce ? "Valuta calce (~" + nf(suoloMid.calce.gM2, 0) + " g/m²) o compost maturo." : "Leggermente acido: monitora con analisi.")
+          : (suoloMid.zolfo ? "Valuta zolfo (~" + nf(suoloMid.zolfo.gM2, 0) + " g/m²) o bancale con terriccio." : "Leggermente basico: compost aiuta il tampone.");
+      } else {
+        phStatus = "bad"; phLabel = "Fuori fascia";
+        phAction = phEff < phRange[0]
+          ? (suoloMid.calce ? "Calce agricola stimata ~" + nf(suoloMid.calce.gM2, 0) + " g/m² (target " + nf(suoloMid.calce.targetPh, 1) + ")." : "Terreno troppo acido: serve correzione con calce.")
+          : (suoloMid.zolfo ? "Zolfo stimato ~" + nf(suoloMid.zolfo.gM2, 0) + " g/m² (lento su calcare) oppure bancale rialzato." : "Terreno troppo basico: valuta bancale o altra coltura.");
+      }
+    }
+
+    /* 2. Drenaggio */
+    var suoloBase = calcSuolo(F, o);
+    var drSpecKey = sp ? sp.id + ".drenaggio" : null;
+    var drSpec = drSpecKey ? fv(drSpecKey) : null;
+    var drOtt = fv("suolo.drenaggio_ottimale_mm_h");
+    var effDrain = (act.argilla || act.drenaggio)
+      ? (s.drain === "scarso" ? "medio" : "buono")
+      : (s.drain || "medio");
+    var drIdealTxt = drSpec != null
+      ? String(drSpec) + badge(drSpecKey)
+      : (Array.isArray(drOtt)
+          ? nf(drOtt[0], 0) + "–" + nf(drOtt[1], 0) + " mm/h" + badge("suolo.drenaggio_ottimale_mm_h") + ' <span class="dim">(rif. generale)</span>'
+          : '<span class="dim">Non ancora verificato</span>');
+    var drCurTxt = suoloBase.percVal != null
+      ? nf(suoloBase.percVal, 0) + " mm/h" + tuoBadge("prova buca")
+      : esc(effDrain[0].toUpperCase() + effDrain.slice(1)) + (act.drenaggio || act.argilla ? ' <span class="dim">(corretto)</span>' : "");
+    var drStatus = "good", drLabel = "OK", drAction = "Drenaggio adeguato.";
+    if (suoloBase.drenaggio) {
+      drStatus = suoloBase.drenaggio.tag;
+      drLabel = drStatus === "good" ? "OK" : (drStatus === "mid" ? "Al limite" : "Fuori fascia");
+      drAction = suoloBase.drenaggio.consiglio;
+    } else if (effDrain === "scarso") {
+      drStatus = "bad"; drLabel = "Fuori fascia";
+      drAction = "Rischio ristagno: usa bancali rialzati, baulatura o scoline di drenaggio.";
+    } else if (effDrain === "medio") {
+      drStatus = "mid"; drLabel = "Al limite";
+      drAction = "Fai la prova in buca (mm/h) in Terreno; compost aiuta la struttura.";
+    }
+
+    /* 3. Sostanza organica */
+    var somSpecKey = sp ? sp.id + ".som_min" : null;
+    var somSpec = somSpecKey ? fv(somSpecKey) : null;
+    var somMax = fv("suolo.som_max_perc");
+    var somIdealTxt = somSpec != null
+      ? "≥ " + nf(somSpec, 1) + "%" + badge(somSpecKey) + (somMax != null ? " (≤ " + nf(somMax, 0) + "%" + badge("suolo.som_max_perc") + ")" : "")
+      : (somMax != null
+          ? "≤ " + nf(somMax, 0) + "%" + badge("suolo.som_max_perc") + ' <span class="dim">(soglia min. coltura non verificata)</span>'
+          : '<span class="dim">Non ancora verificato</span>');
+    var somCurTxt = nf(s.so, 1) + "%" + (s.lv === "tuo" ? tuoBadge() : "");
+    var somStatus = "good", somLabel = "OK", somAction = "Mantieni con compost o pacciamatura organica.";
+    if (somMax != null && s.so > somMax) {
+      somStatus = "bad"; somLabel = "Fuori fascia";
+      somAction = "Oltre il tetto del " + nf(somMax, 0) + "%: sospendi ammendanti organici concentrati.";
+    } else if (somSpec != null && s.so < somSpec) {
+      somStatus = "bad"; somLabel = "Fuori fascia";
+      somAction = "Apporta compost maturo o sovescio per alzare la sostanza organica.";
+    } else if (s.so < 2) {
+      somStatus = "mid"; somLabel = "Al limite";
+      somAction = "Sostanza organica bassa: aggiungi compost o sovescio (indicazione generale).";
+    }
+
+    /* 4. Profondità */
+    var depSpecKey = sp ? sp.id + ".profondita_cm" : null;
+    var depSpec = depSpecKey ? fv(depSpecKey) : null;
+    var depIdealTxt = depSpec != null
+      ? "≥ " + nf(depSpec, 0) + " cm" + badge(depSpecKey)
+      : '<span class="dim">Non ancora verificato</span>';
+    var depCurTxt = nf(s.depth, 0) + " cm" + (suoloBase.awcMm ? ' <span class="dim">(AWC ' + nf(suoloBase.awcMm[0], 0) + "–" + nf(suoloBase.awcMm[1], 0) + " mm)</span>" : "");
+    var depStatus = "mid", depLabel = "Non verificato", depAction = "Dato specifico coltura non ancora verificato in fonte.";
+    if (depSpec != null) {
+      if (s.depth >= depSpec) { depStatus = "good"; depLabel = "OK"; depAction = "Profondità sufficiente per le radici."; }
+      else if (s.depth >= depSpec * 0.75) { depStatus = "mid"; depLabel = "Al limite"; depAction = "Valuta aiuola baulata o bancale per aumentare lo strato utile."; }
+      else { depStatus = "bad"; depLabel = "Fuori fascia"; depAction = "Terreno poco profondo: usa bancali rialzati o scegli colture a radice superficiale."; }
+    } else if (s.depth < 30) {
+      depStatus = "mid"; depLabel = "Attenzione";
+      depAction = "Strato utile sotto 30 cm: valuta bancale rialzato (dato specifico coltura da verificare).";
+    }
+
+    return {
+      spId: sp ? sp.id : null,
+      spName: sp ? sp.n : "Orto generale",
+      rows: [
+        {
+          param: "pH",
+          ideal: Array.isArray(phRange)
+            ? nf(phRange[0], 1) + "–" + nf(phRange[1], 1) + (phIsVer ? badge(phKey) : badge(phKey, "seg", "valore segnaposto"))
+            : '<span class="dim">Non ancora verificato</span>',
+          current: nf(phEff, 1) + (Math.abs(phEff - s.ph) > 0.01 ? ' <span class="dim">(da ' + nf(s.ph, 1) + ")</span>" : ""),
+          status: phStatus,
+          label: phLabel,
+          action: phAction
+        },
+        { param: "Drenaggio", ideal: drIdealTxt, current: drCurTxt, status: drStatus, label: drLabel, action: drAction },
+        { param: "Sostanza organica", ideal: somIdealTxt, current: somCurTxt, status: somStatus, label: somLabel, action: somAction },
+        { param: "Profondità", ideal: depIdealTxt, current: depCurTxt, status: depStatus, label: depLabel, action: depAction }
+      ]
+    };
+  }
+
+  function renderSchedaTerrenoHTML(F, spId, opts) {
+    if (!F) return "";
+    var sh = calcSchedaTerreno(F, spId, opts);
+    var compact = opts && opts.compact;
+    return '<div class="tbl-wrap" style="margin-top:8px">' +
+      (compact ? "" : '<p class="eyebrow" style="margin:0 0 6px">Come deve essere il terreno · ' + esc(sh.spName) + " vs " + esc(F.name) + "</p>") +
+      '<table class="tbl"><thead><tr><th>Parametro</th><th>Ideale coltura</th><th>Terreno</th><th>Esito e azione</th></tr></thead><tbody>' +
+      sh.rows.map(function (r) {
+        return "<tr><td><b>" + esc(r.param) + "</b></td><td>" + r.ideal + "</td><td>" + r.current +
+          '</td><td><span class="tag ' + r.status + '">' + esc(r.label) + "</span>" +
+          (r.action ? '<br><span class="dim">' + esc(r.action) + "</span>" : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+
+  function calcPlausibilita(F, R, fd) {
+    var trials = (fd && Array.isArray(fd.sperimenta)) ? fd.sperimenta : [];
+    var obsBySp = {};
+    trials.forEach(function (tr) {
+      if (!tr.refSp || !(tr.area > 0) || tr.kgObs === "" || tr.kgObs == null) return;
+      var kg = +tr.kgObs;
+      if (!Number.isFinite(kg) || kg < 0) return;
+      if (!obsBySp[tr.refSp]) obsBySp[tr.refSp] = [];
+      obsBySp[tr.refSp].push(kg / tr.area);
+    });
+
+    var rows = (R && Array.isArray(R.rows) ? R.rows : []).map(function (r) {
+      var spId = r.k === "bed"
+        ? (r.bed && r.bed.crops && r.bed.crops.find(function (c) {
+            var s = getSP()[c.sp];
+            return s && r.label.indexOf(s.n) === 0;
+          }))
+        : (r.t ? { sp: r.t.sp } : null);
+      var id = spId ? spId.sp : null;
+      var yKey = id ? id + (r.k === "tree" ? ".yt" : ".y") : null;
+      var yVer = yKey ? fv(yKey) : null;
+      var yRng = yKey ? frange(yKey) : null;
+      var spObj = id ? getSP()[id] : null;
+      var baseY = yVer != null ? yVer : (spObj && spObj.par ? (r.k === "tree" ? spObj.par.yt : spObj.par.y) : null);
+      var scale = (baseY > 0 && r.kg >= 0) ? (r.kg / baseY) : 0;
+      var obs = (id && r.k === "bed" && obsBySp[id]) ? obsBySp[id] : [];
+      var sh = shrinkageEstimate(baseY, yRng, obs, 3);
+      var kgEst = (sh.mu != null && scale > 0) ? sh.mu * scale : r.kg;
+      var kgRange = (sh.range && scale > 0) ? [sh.range[0] * scale, sh.range[1] * scale] : null;
+      var kgCi95 = (sh.ci95 && scale > 0) ? [sh.ci95[0] * scale, sh.ci95[1] * scale] : null;
+      return {
+        label: r.label,
+        where: r.where,
+        spId: id,
+        yKey: yKey,
+        verified: yVer != null,
+        hasRange: !!kgRange,
+        nObs: sh.n,
+        wShrink: sh.w,
+        kgBase: r.kg,
+        kgEst: kgEst,
+        kgRange: kgRange,
+        kgCi95: kgCi95,
+        modeLabel: sh.label
+      };
+    });
+
+    /* Acqua irrigua: inviluppo [umido, medio, secco] da scenari verificati RADICE_SCENARI */
+    var waterEnv = null;
+    if (F && R && Array.isArray(R.water) && Array.isArray(R.rain) && window.RADICE_SCENARI) {
+      var scs = ["umido", "medio", "secco"].map(function (id) {
+        return window.RADICE_SCENARI.getScenario(F.terr, id);
+      });
+      var bySc = {};
+      scs.forEach(function (sc) {
+        var fRain = Number.isFinite(sc.rainFactor) ? sc.rainFactor : 1;
+        var totIrr = 0;
+        for (var m = 0; m < 12; m++) {
+          var baseIrr = +R.water[m] || 0;
+          var baseRain = +R.rain[m] || 0;
+          var etNeed = baseIrr + baseRain;
+          var rainSc = baseRain * fRain;
+          totIrr += Math.max(0, etNeed - rainSc);
+        }
+        bySc[sc.id] = { id: sc.id, label: sc.shortLabel, m3: totIrr, available: sc.available };
+      });
+      var vals = [bySc.umido.m3, bySc.medio.m3, bySc.secco.m3];
+      waterEnv = {
+        minM3: Math.min.apply(null, vals),
+        midM3: bySc.medio.m3,
+        maxM3: Math.max.apply(null, vals),
+        bySc: bySc
+      };
+    }
+
+    /* Raccolta pioggia tetto con range verificato di pioggia.coeff_deflusso_tetto */
+    var roofRange = null;
+    var rcRng = frange("pioggia.coeff_deflusso_tetto");
+    var climMap = getCLIM();
+    var baseP = F && climMap[F.terr] ? climMap[F.terr].p : null;
+    if (rcRng && baseP && fd && fd.pioggia && fd.pioggia.roofM2 > 0) {
+      var pTotMm = sum(baseP);
+      var ffLM2 = fv("pioggia.first_flush_l_m2") || 0;
+      var ffTotL = 12 * (fd.pioggia.eventsMonth || 0) * fd.pioggia.roofM2 * ffLM2;
+      var loM3 = Math.max(0, fd.pioggia.roofM2 * pTotMm * rcRng[0] - ffTotL) / 1000;
+      var hiM3 = Math.max(0, fd.pioggia.roofM2 * pTotMm * rcRng[1] - ffTotL) / 1000;
+      roofRange = { loM3: loM3, hiM3: hiM3, rcRange: rcRng };
+    }
+
+    var withRangeCount = rows.filter(function (x) { return x.hasRange; }).length;
+    var withObsCount = rows.filter(function (x) { return x.nObs > 0; }).length;
+
+    return {
+      rows: rows,
+      withRangeCount: withRangeCount,
+      withObsCount: withObsCount,
+      waterEnv: waterEnv,
+      roofRange: roofRange,
+      titleLabel: withObsCount > 0
+        ? "Stime aggiornate con i tuoi raccolti (shrinkage k=3) e intervalli di plausibilità"
+        : "Intervallo di plausibilità (da fonti/scenari)"
+    };
+  }
+
+  function renderPlausibilitaHTML(F, R, fd) {
+    var P = calcPlausibilita(F, R, fd);
+    var waterTxt = P.waterEnv
+      ? nf(P.waterEnv.minM3, 1) + " – " + nf(P.waterEnv.midM3, 1) + " – " + nf(P.waterEnv.maxM3, 1) + " m³" + calcBadge("inviluppo scenari umido / medio / secco ARPA/ARPAL")
+      : "—";
+    var roofTxt = P.roofRange
+      ? nf(P.roofRange.loM3, 1) + " – " + nf(P.roofRange.hiM3, 1) + " m³/anno" + badge("pioggia.coeff_deflusso_tetto")
+      : "—";
+
+    var rowsHtml = P.rows.length
+      ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Coltura</th><th class="n">Stima puntuale</th><th class="n">Intervallo di plausibilità / confidenza</th><th>Origine</th></tr></thead><tbody>' +
+        P.rows.map(function (r) {
+          var rngCell = r.kgRange
+            ? "<b>" + nf(r.kgRange[0], r.kgRange[0] < 10 ? 1 : 0) + " – " + nf(r.kgRange[1], r.kgRange[1] < 10 ? 1 : 0) + " kg</b>" +
+              (r.kgCi95 ? '<br><span class="dim">IC 95% (t) tuoi dati: ' + nf(r.kgCi95[0], 1) + "–" + nf(r.kgCi95[1], 1) + " kg</span>" : "")
+            : (r.kgCi95
+                ? "<b>" + nf(r.kgCi95[0], 1) + " – " + nf(r.kgCi95[1], 1) + ' kg</b> <span class="dim">(IC 95% tuoi dati)</span>'
+                : '<span class="dim">Intervallo non presente nella fonte</span>');
+          var origCell = r.nObs > 0
+            ? '<span class="tag good">Shrinkage n=' + r.nObs + " (w=" + nf(r.wShrink * 100, 0) + "%)</span>"
+            : (r.hasRange
+                ? '<span class="tag good">Range da fonte</span>' + badge(r.yKey)
+                : (r.verified ? '<span class="dim">Solo valore medio</span>' + badge(r.yKey) : '<span class="dim">Segnaposto</span>'));
+          return "<tr><td><b>" + esc(r.label) + '</b><br><span class="dim">' + esc(r.where) + "</span></td>" +
+            '<td class="n">' + nf(r.kgEst, r.kgEst < 10 ? 1 : 0) + " kg</td>" +
+            '<td class="n">' + rngCell + "</td>" +
+            "<td>" + origCell + "</td></tr>";
+        }).join("") + "</tbody></table></div>"
+      : '<p class="note">Nessuna coltura nel progetto.</p>';
+
+    return '<div class="card full" data-c3-card="plausibilita">' +
+      '<p class="eyebrow">Metodo M1 · ' + esc(P.titleLabel) + "</p>" +
+      '<h3>Stime con intervallo di plausibilità e aggiornamento dai tuoi raccolti</h3>' +
+      '<p class="sub">Zero forchette inventate: gli intervalli appaiono solo dove la fonte dichiara un range, dagli scenari climatici verificati ARPA/ARPAL o dai tuoi raccolti registrati in «sperimenta» (shrinkage w = n / (n + 3)).</p>' +
+      '<div class="kv" style="margin-bottom:10px">' +
+        '<div><span>Acqua irrigua (umido · medio · secco)</span><b>' + waterTxt + "</b></div>" +
+        '<div><span>Pioggia da tetto (RC ' + (P.roofRange ? nf(P.roofRange.rcRange[0], 1) + "–" + nf(P.roofRange.rcRange[1], 1) : "—") + ")</span><b>" + roofTxt + "</b></div>" +
+        '<div><span>Colture con range da fonte</span><b>' + P.withRangeCount + " / " + P.rows.length + "</b></div>" +
+        '<div><span>Colture aggiornate con «sperimenta»</span><b>' + P.withObsCount + "</b></div>" +
+      "</div>" +
+      rowsHtml +
+    "</div>";
+  }
+
+  /* =========================================================================
      9 · RENDERING UI & EVENT BINDING
      ========================================================================= */
   function renderSuoloHTML(F, fd) {
@@ -797,6 +1180,25 @@ window.RADICE_MODULI = (function () {
         }).join("") + "</tbody></table></div>"
       : '<p class="note">Aggiungi colture in Progetta per vedere il semaforo di compatibilità pH.</p>';
 
+    var spMapAll = getSP();
+    var spKeysAll = Object.keys(spMapAll);
+    var activeSpId = fd.suolo.schedaSp && spMapAll[fd.suolo.schedaSp]
+      ? fd.suolo.schedaSp
+      : (r.spChecks.length ? r.spChecks[0].id : (spMapAll.pomodoro ? "pomodoro" : (spKeysAll[0] || "")));
+    var schedaSelector = spKeysAll.length
+      ? '<div style="margin-top:12px;border-top:1px solid var(--rule);padding-top:10px">' +
+          '<div class="row2" style="align-items:end;margin-bottom:6px">' +
+            '<p class="eyebrow" style="margin:0">Come deve essere il terreno (M1)</p>' +
+            '<label class="fl">Coltura da confrontare<select data-c3="suolo.schedaSp">' +
+              spKeysAll.map(function (k) {
+                return '<option value="' + esc(k) + '"' + (k === activeSpId ? " selected" : "") + ">" + esc(spMapAll[k].n) + "</option>";
+              }).join("") +
+            "</select></label>" +
+          "</div>" +
+          renderSchedaTerrenoHTML(F, activeSpId, { compact: true }) +
+        "</div>"
+      : "";
+
     return '<div class="card full" data-c3-card="suolo">' +
       '<p class="eyebrow">Suolo preciso · calcoli da fonti verificate</p>' +
       '<h3>Riserva idrica, drenaggio e correzione pH</h3>' +
@@ -812,6 +1214,7 @@ window.RADICE_MODULI = (function () {
       '<div class="checks">' + amendBlock + somAlert + "</div>" +
       '<div style="margin-top:8px">' + drenBlock + "</div>" +
       (r.somIntermediatePending ? '<p class="note">Soglie intermedie di sostanza organica per resa/sabbia in attesa di verifica (non applicate); verificato il tetto massimo ' + (r.somMax != null ? nf(r.somMax) + "%" + badge("suolo.som_max_perc") : "") + ".</p>" : "") +
+      schedaSelector +
       '<details style="margin-top:10px"><summary class="note" style="cursor:pointer;color:var(--ink)">Compatibilità pH delle specie nel progetto (' + r.spChecks.length + ")</summary>" + spRows + "</details>" +
     "</div>";
   }
@@ -1090,6 +1493,11 @@ window.RADICE_MODULI = (function () {
   function renderCostiRealiHTML(F, plannedInv, plannedAnn, fd) {
     var cr = calcCostiReali(plannedInv, plannedAnn, fd.costiReali);
     var list = fd.costiReali || [];
+    var valsAll = list.map(function (e) { return +e.importo; }).filter(function (v) { return Number.isFinite(v) && v >= 0; });
+    var empBlock = valsAll.length >= 2
+      ? '<p class="note" style="margin:0 0 10px"><b>Intervallo empirico spese reali (M1, n=' + valsAll.length + '):</b> min ' +
+          eur(Math.min.apply(null, valsAll)) + " · mediana " + eur(medianOf(valsAll)) + " · max " + eur(Math.max.apply(null, valsAll)) + tuoBadge("distribuzione reale delle voci registrate") + "</p>"
+      : '<p class="note" style="margin:0 0 10px">Nessun intervallo di confidenza sui prezzi segnaposto: registra almeno 2 spese reali per vedere l\'intervallo empirico [min, mediana, max].</p>';
     var rows = list.length
       ? '<div class="tbl-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>Data</th><th>Tipo</th><th>Descrizione</th><th class="n">Speso</th><th></th></tr></thead><tbody>' +
         list.map(function (e) {
@@ -1107,6 +1515,7 @@ window.RADICE_MODULI = (function () {
         '<div class="kpi"><span>Totale reale</span><b>' + eur(cr.realTot) + '</b><small>' + cr.count + " voci registrate</small></div>" +
         '<div class="kpi"><span>Scostamento totale</span><b>' + (cr.realTot - cr.plannedTot >= 0 ? "+" : "") + eur(cr.realTot - cr.plannedTot) + '</b><small>reale − previsto</small></div>' +
       "</div>" +
+      empBlock +
       '<form class="form" data-c3-form="cost">' +
         '<div class="row2">' +
           '<label class="fl">Data<input type="date" name="data" value="' + esc(new Date().toISOString().slice(0, 10)) + '" required></label>' +
@@ -1328,6 +1737,7 @@ window.RADICE_MODULI = (function () {
 
       el.innerHTML =
         renderInsiemeHTML(F, R, piog, comp, lomb, costiR) +
+        renderPlausibilitaHTML(F, R, fd) +
         scenHtml +
         '<div class="grid2">' + renderPioggiaHTML(piog, fd) + renderCompostHTML(comp, fd) + "</div>" +
         '<div class="grid2">' + renderLombricoHTML(lomb, fd) + renderLerHTML(fd) + "</div>" +
@@ -1363,8 +1773,13 @@ window.RADICE_MODULI = (function () {
   return {
     fe: fe,
     fv: fv,
+    frange: frange,
     fieldData: fieldData,
     setScenario: setScenario,
+    shrinkageEstimate: shrinkageEstimate,
+    calcSchedaTerreno: calcSchedaTerreno,
+    renderSchedaTerrenoHTML: renderSchedaTerrenoHTML,
+    calcPlausibilita: calcPlausibilita,
     calcSuolo: calcSuolo,
     calcPioggia: calcPioggia,
     calcCompost: calcCompost,

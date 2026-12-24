@@ -359,10 +359,15 @@ const FONTI =
  "cavolo.y": {
   "cit": "Cabbage 3/4 – 3 lbs/plant 6-7 plants 24-36 12-18 — 5/1-8/1",
   "lv": "calc",
-  "nota": "Calcolo con i punti medi degli intervalli: 1,875 lb/pianta × 6,5 piante per 10 ft di fila = 12,19 lb = 5,53 kg; area 10 ft × 30 in = 2,32 m²; 5,53/2,32 = 2,38 kg/m².",
+  "nota": "Calcolo con i punti medi degli intervalli: 1,875 lb/pianta × 6,5 piante per 10 ft di fila = 12,19 lb = 5,53 kg; area 10 ft × 30 in = 2,32 m²; 5,53/2,32 = 2,38 kg/m². Intervallo da fonte sulla stessa area di riferimento (2,32 m²): da 0,75 lb × 6 piante (0,88 kg/m²) a 3 lb × 7 piante (4,10 kg/m²).",
   "punto": "Tabella principale, riga Cabbage",
+  "range": [
+   0.88,
+   4.1
+  ],
   "ref": "Lois Berg Stack, Planting Chart for the Home Vegetable Garden, University of Maine Cooperative Extension, 2020",
   "url": "https://extension.umaine.edu/gardening/manual/planting-chart-home-vegetable-garden/embed",
+  "valore": 2.38,
   "verificato": "2026-12-09"
  },
  "chinotto.kc": {
@@ -899,8 +904,12 @@ const FONTI =
  "fragola.y": {
   "cit": "In the mid-Atlantic states, a well-maintained matted-row strawberry planting of June bearers should produce an average of 10,000 pounds per acre, though yields range widely from half to twice this much.",
   "lv": "calc",
-  "nota": "Conversione resa media fragola in filare tradizionale (matted-row): 10.000 lb/acro x 0,45359237 kg/lb / 4.046,85642 m2/acro = 1,12085 kg/m2 -> 1,12 kg/m2.",
+  "nota": "Conversione resa media fragola in filare tradizionale (matted-row): 10.000 lb/acro x 0,45359237 kg/lb / 4.046,85642 m2/acro = 1,12085 kg/m2 -> 1,12 kg/m2. Intervallo dichiarato in fonte («from half to twice»): 0,56–2,24 kg/m2.",
   "punto": "Sezione Matted-Row Production for June-bearing Varieties",
+  "range": [
+   0.56,
+   2.24
+  ],
   "ref": "Penn State Extension, Strawberry Production, 2005",
   "url": "https://extension.psu.edu/strawberry-production",
   "valore": 1.12,
@@ -1695,6 +1704,10 @@ const FONTI =
   "lv": "fonte",
   "nota": "Coefficiente di deflusso prudenziale adottato nello studio per tetto in cemento (0,8; Tab. 1 dello stesso articolo: 0,6–0,8 cemento, 0,8–0,9 tegole): Volume_L = Area_m2 × Pioggia_mm × 0,8.",
   "punto": "Sezione 2.4 Catchment Area and Runoff Coefficient (RC)",
+  "range": [
+   0.6,
+   0.9
+  ],
   "ref": "Biswas B.K. & Mandal B.H., Int. Sch. Res. Notices (PMC4897113), 2014",
   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4897113/",
   "valore": 0.8,
