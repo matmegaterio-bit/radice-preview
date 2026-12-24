@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Radice">
+  <rect width="512" height="512" rx="96" fill="#2A684C"/>
+  <!-- Curve di livello alpine (safe zone maskable) -->
+  <g fill="none" stroke="#F3FAF5" stroke-opacity="0.16" stroke-width="6">
+    <circle cx="256" cy="272" r="172"/>
+    <circle cx="256" cy="272" r="130"/>
+    <circle cx="256" cy="272" r="88"/>
+  </g>
+  <!-- Linea del suolo -->
+  <line x1="120" y1="286" x2="392" y2="286" stroke="#D9E9DE" stroke-width="10" stroke-linecap="round"/>
+  <!-- Germoglio (foglie + fusto) -->
+  <path d="M256 286V182" stroke="#F3FAF5" stroke-width="18" stroke-linecap="round"/>
+  <path d="M256 220C214 218 176 184 174 134C224 136 254 168 256 220Z" fill="#F3FAF5"/>
+  <path d="M256 202C296 196 334 162 338 112C288 118 258 152 256 202Z" fill="#D9E9DE"/>
+  <!-- Radici -->
+  <g fill="none" stroke="#E2B457" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 286V394"/>
+    <path d="M256 314C230 332 204 348 182 378"/>
+    <path d="M256 314C282 332 308 348 330 378"/>
+    <path d="M256 348C240 362 228 376 220 398"/>
+    <path d="M256 348C272 362 284 376 292 398"/>
+  </g>
+</svg>

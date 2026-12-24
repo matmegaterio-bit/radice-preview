@@ -1,0 +1,20 @@
+{
+  "name": "Radice 2.0 – Orto e frutteto",
+  "short_name": "Radice",
+  "description": "Pianificazione locale e offline di orto, frutteto, suolo, acqua, rotazioni e costi su dati agronomici verificati.",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#EBEFEA",
+  "theme_color": "#2A684C",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
