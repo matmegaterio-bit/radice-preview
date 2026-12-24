@@ -25,6 +25,20 @@ const FONTI =
   ],
   "verificato": "2026-12-24"
  },
+ "aglio.profondita_cm": {
+  "cit": "Garlic 0.3-0.5",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per aglio: 0,3–0,5 m = 30–50 cm (valore conservativo 30 cm per irrigazione/suoli limitati).",
+  "punto": "Chapter 8, Table 22 (Maximum Root Depth Zr)",
+  "range": [
+   30,
+   50
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 30,
+  "verificato": "2026-12-24"
+ },
  "aglio.rw": {
   "cit": "Space the cloves 3–6 inches apart in rows and 9–24 inches between rows",
   "lv": "calc",
@@ -118,6 +132,20 @@ const FONTI =
   ],
   "verificato": null
  },
+ "albicocco.profondita_cm": {
+  "cit": "Apricots, Peaches, Stone Fruit 1.0-2.0",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per drupacee/albicocco: 1,0–2,0 m = 100–200 cm (valore conservativo 100 cm).",
+  "punto": "Chapter 8, Table 22 (Fruit Trees)",
+  "range": [
+   100,
+   200
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 100,
+  "verificato": "2026-12-24"
+ },
  "albicocco.tmin": {
   "cit": "Approximate lethal temperatures for dormant fruit buds ... Apricot -25 -32",
   "lv": "fonte",
@@ -148,6 +176,20 @@ const FONTI =
    6.5,
    7.0
   ],
+  "verificato": "2026-12-24"
+ },
+ "asparago.profondita_cm": {
+  "cit": "Asparagus 1.2-1.8",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per asparago: 1,2–1,8 m = 120–180 cm (valore conservativo 120 cm).",
+  "punto": "Chapter 8, Table 22 (Maximum Root Depth Zr)",
+  "range": [
+   120,
+   180
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 120,
   "verificato": "2026-12-24"
  },
  "asparago.rw": {
@@ -208,6 +250,20 @@ const FONTI =
    6.5
   ],
   "verificato": null
+ },
+ "carciofo.profondita_cm": {
+  "cit": "Artichokes 0.6-0.9",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per carciofo (Artichokes): 0,6–0,9 m = 60–90 cm (valore conservativo 60 cm).",
+  "punto": "Chapter 8, Table 22 (Maximum Root Depth Zr)",
+  "range": [
+   60,
+   90
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 60,
+  "verificato": "2026-12-24"
  },
  "carciofo.rw": {
   "cit": "Artichokes do best in moist, rich, well-drained soil and full sun. Space plants roughly 5 ft apart.",
@@ -271,6 +327,20 @@ const FONTI =
   ],
   "verificato": "2026-12-24"
  },
+ "carota.profondita_cm": {
+  "cit": "Carrots 0.5-1.0",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per carota: 0,5–1,0 m = 50–100 cm (valore conservativo 50 cm).",
+  "punto": "Chapter 8, Table 22 (Small Vegetables)",
+  "range": [
+   50,
+   100
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 50,
+  "verificato": "2026-12-24"
+ },
  "carota.rw": {
   "cit": "Carrots 3 15 seed Ap,Ma,Ju,Jl 10 lb.",
   "lv": "calc",
@@ -328,6 +398,20 @@ const FONTI =
    6.7
   ],
   "verificato": "2026-12-20"
+ },
+ "cavolo.profondita_cm": {
+  "cit": "Cabbage 0.5-0.8",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per cavolo: 0,5–0,8 m = 50–80 cm (valore conservativo 50 cm).",
+  "punto": "Chapter 8, Table 22 (Small Vegetables)",
+  "range": [
+   50,
+   80
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 50,
+  "verificato": "2026-12-24"
  },
  "cavolo.rw": {
   "cit": "Cabbage 18 24 transplant Ap,Jl 7 heads",
@@ -392,6 +476,20 @@ const FONTI =
   ],
   "verificato": "2026-12-20"
  },
+ "chinotto.profondita_cm": {
+  "cit": "Citrus ... - 70% canopy 1.2-1.5",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 da Citrus (70% canopy) applicata a chinotto: 1,2–1,5 m = 120–150 cm (valore conservativo 120 cm).",
+  "punto": "Chapter 8, Table 22 (Fruit Trees - Citrus)",
+  "range": [
+   120,
+   150
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 120,
+  "verificato": "2026-12-24"
+ },
  "ciliegio.ch": {
   "cit": "Cherries are deciduous trees available in sweet (for fresh eating) or sour (for preserving or jams) varieties. Most require between 600 to 900 chill hours (below 45 degrees Fahrenheit).",
   "lv": "calc",
@@ -424,6 +522,20 @@ const FONTI =
   ],
   "verificato": null
  },
+ "ciliegio.profondita_cm": {
+  "cit": "Apples, Cherries, Pears 1.0-2.0",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per ciliegio: 1,0–2,0 m = 100–200 cm (valore conservativo 100 cm).",
+  "punto": "Chapter 8, Table 22 (Fruit Trees)",
+  "range": [
+   100,
+   200
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 100,
+  "verificato": "2026-12-24"
+ },
  "ciliegio.tmin": {
   "cit": "Approximate lethal temperatures for dormant fruit buds ... Sweet cherry -15 -26",
   "lv": "fonte",
@@ -454,6 +566,20 @@ const FONTI =
    5.8,
    6.6
   ],
+  "verificato": "2026-12-24"
+ },
+ "cipolla.profondita_cm": {
+  "cit": "Onions ... - dry 0.3-0.6",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per cipolla da bulbo: 0,3–0,6 m = 30–60 cm (valore conservativo 30 cm).",
+  "punto": "Chapter 8, Table 22 (Small Vegetables)",
+  "range": [
+   30,
+   60
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 30,
   "verificato": "2026-12-24"
  },
  "cipolla.rw": {
@@ -822,6 +948,20 @@ const FONTI =
   ],
   "verificato": "2026-12-20"
  },
+ "fagiolo.profondita_cm": {
+  "cit": "Beans, green 0.5-0.7",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per fagiolo verde: 0,5–0,7 m = 50–70 cm (valore conservativo 50 cm).",
+  "punto": "Chapter 8, Table 22 (Legumes)",
+  "range": [
+   50,
+   70
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 50,
+  "verificato": "2026-12-24"
+ },
  "fagiolo.rw": {
   "cit": "Beans, Snap, bush 4 24 seed Ma,Ju,Jl 6 lb.",
   "lv": "calc",
@@ -870,6 +1010,20 @@ const FONTI =
    7.0
   ],
   "verificato": "2026-12-20"
+ },
+ "fragola.profondita_cm": {
+  "cit": "Strawberries 0.2-0.3",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per fragola: 0,2–0,3 m = 20–30 cm (valore conservativo 20 cm).",
+  "punto": "Chapter 8, Table 22 (Maximum Root Depth Zr)",
+  "range": [
+   20,
+   30
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 20,
+  "verificato": "2026-12-24"
  },
  "fragola.rw": {
   "cit": "Plant June-bearing strawberries 18 to 24 inches apart in rows at least 36 inches apart with the soil line above the roots but not covering the growing point of the crown.",
@@ -1021,6 +1175,20 @@ const FONTI =
   ],
   "verificato": "2026-12-20"
  },
+ "lampone.profondita_cm": {
+  "cit": "Berries (bushes) 0.6-1.2",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 da Berries (bushes) applicata a lampone: 0,6–1,2 m = 60–120 cm (valore conservativo 60 cm).",
+  "punto": "Chapter 8, Table 22 (Grapes and Berries)",
+  "range": [
+   60,
+   120
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 60,
+  "verificato": "2026-12-24"
+ },
  "lampone.tmin": {
   "cit": "By early November, raspberries can withstand about 1°F, and by early December, they can survive -10°F to -35°F depending on the variety.",
   "lv": "calc",
@@ -1051,6 +1219,20 @@ const FONTI =
    6.0,
    6.5
   ],
+  "verificato": "2026-12-24"
+ },
+ "lattuga.profondita_cm": {
+  "cit": "Lettuce 0.3-0.5",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per lattuga: 0,3–0,5 m = 30–50 cm (valore conservativo 30 cm).",
+  "punto": "Chapter 8, Table 22 (Small Vegetables)",
+  "range": [
+   30,
+   50
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 30,
   "verificato": "2026-12-24"
  },
  "lattuga.rw": {
@@ -1141,6 +1323,20 @@ const FONTI =
    6.5
   ],
   "verificato": null
+ },
+ "limone.profondita_cm": {
+  "cit": "Citrus ... - 70% canopy 1.2-1.5",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 da Citrus (70% canopy) applicata a limone: 1,2–1,5 m = 120–150 cm (valore conservativo 120 cm).",
+  "punto": "Chapter 8, Table 22 (Fruit Trees - Citrus)",
+  "range": [
+   120,
+   150
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 120,
+  "verificato": "2026-12-24"
  },
  "limone.tmin": {
   "cit": "However, trees are susceptible to freezing temperatures: defoliated at 22–24°F (-4.4 to -5.6°C), severe wood damaged at 20°F (-6.7°C), flowers and young fruit are killed at 29°F (-1.7°C)",
@@ -1240,6 +1436,20 @@ const FONTI =
   ],
   "verificato": "2026-12-24"
  },
+ "mais.profondita_cm": {
+  "cit": "Maize, Field (grain) (field corn) 1.0-1.7",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per mais da granella (coerente con mais.kc = Field): 1,0–1,7 m = 100–170 cm (valore conservativo 100 cm; per Maize, Sweet la stessa tabella riporta 0,8–1,2 m).",
+  "punto": "Chapter 8, Table 22 (Cereals)",
+  "range": [
+   100,
+   170
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 100,
+  "verificato": "2026-12-24"
+ },
  "mais.rw": {
   "cit": "Corn, Sweet 12 24 seed Ma,Ju 10 ears",
   "lv": "calc",
@@ -1301,6 +1511,20 @@ const FONTI =
    6.5
   ],
   "verificato": "2026-12-20"
+ },
+ "melo.profondita_cm": {
+  "cit": "Apples, Cherries, Pears 1.0-2.0",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per melo: 1,0–2,0 m = 100–200 cm (valore conservativo 100 cm).",
+  "punto": "Chapter 8, Table 22 (Fruit Trees)",
+  "range": [
+   100,
+   200
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 100,
+  "verificato": "2026-12-24"
  },
  "melo.tmin": {
   "cit": "Approximate lethal temperatures for dormant fruit buds ... Apple -30 -34",
@@ -1364,6 +1588,20 @@ const FONTI =
   ],
   "verificato": "2026-12-20"
  },
+ "mirtillo.profondita_cm": {
+  "cit": "Berries (bushes) 0.6-1.2",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 da Berries (bushes) applicata a mirtillo: 0,6–1,2 m = 60–120 cm (valore conservativo 60 cm).",
+  "punto": "Chapter 8, Table 22 (Grapes and Berries)",
+  "range": [
+   60,
+   120
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 60,
+  "verificato": "2026-12-24"
+ },
  "mirtillo.tmin": {
   "cit": "Approximate lethal temperatures for dormant fruit buds ... Blueberry (highbush) -25 -32",
   "lv": "fonte",
@@ -1425,6 +1663,20 @@ const FONTI =
    7.0
   ],
   "verificato": null
+ },
+ "noce.profondita_cm": {
+  "cit": "Walnut Orchard 1.7-2.4",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per noceto: 1,7–2,4 m = 170–240 cm (valore conservativo 170 cm).",
+  "punto": "Chapter 8, Table 22 (Fruit Trees)",
+  "range": [
+   170,
+   240
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 170,
+  "verificato": "2026-12-24"
  },
  "noce.tmin": {
   "cit": "Carpathian type English walnuts are a better choice for most areas of Utah due to improved winter hardiness (approximately -10 to -20° F).",
@@ -1488,6 +1740,20 @@ const FONTI =
   ],
   "verificato": "2026-12-20"
  },
+ "olivo.profondita_cm": {
+  "cit": "Olives (40 to 60% ground coverage by canopy) 1.2-1.7",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per olivo (40–60% copertura chioma): 1,2–1,7 m = 120–170 cm (valore conservativo 120 cm).",
+  "punto": "Chapter 8, Table 22 (Fruit Trees)",
+  "range": [
+   120,
+   170
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 120,
+  "verificato": "2026-12-24"
+ },
  "olivo.tmin": {
   "cit": "The 'Frantoio' is one of the most successful olive trees for the Pacific Northwest. Touted as the hardiest olive for our climate, 10° F or below",
   "lv": "calc",
@@ -1519,6 +1785,20 @@ const FONTI =
    5.5
   ],
   "verificato": "2026-12-20"
+ },
+ "patata.profondita_cm": {
+  "cit": "Potato 0.4-0.6",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per patata: 0,4–0,6 m = 40–60 cm (valore conservativo 40 cm).",
+  "punto": "Chapter 8, Table 22 (Roots and Tubers)",
+  "range": [
+   40,
+   60
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 40,
+  "verificato": "2026-12-24"
  },
  "patata.rw": {
   "cit": "White Potatoes 12 24 tubers Ap 18 lb.",
@@ -1577,6 +1857,20 @@ const FONTI =
    7.5
   ],
   "verificato": "2026-12-20"
+ },
+ "peperone.profondita_cm": {
+  "cit": "Sweet Peppers (bell) 0.5-1.0",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per peperone dolce: 0,5–1,0 m = 50–100 cm (valore conservativo 50 cm).",
+  "punto": "Chapter 8, Table 22 (Solanum Family)",
+  "range": [
+   50,
+   100
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 50,
+  "verificato": "2026-12-24"
  },
  "peperone.rw": {
   "cit": "Peppers 15 15 transplant Ju 12 lb.",
@@ -1637,6 +1931,20 @@ const FONTI =
   ],
   "verificato": "2026-12-20"
  },
+ "pero.profondita_cm": {
+  "cit": "Apples, Cherries, Pears 1.0-2.0",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per pero: 1,0–2,0 m = 100–200 cm (valore conservativo 100 cm).",
+  "punto": "Chapter 8, Table 22 (Fruit Trees)",
+  "range": [
+   100,
+   200
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 100,
+  "verificato": "2026-12-24"
+ },
  "pero.tmin": {
   "cit": "Approximate lethal temperatures for dormant fruit buds ... Pear -25 -32",
   "lv": "fonte",
@@ -1678,6 +1986,20 @@ const FONTI =
    7.5
   ],
   "verificato": "2026-12-20"
+ },
+ "pesco.profondita_cm": {
+  "cit": "Apricots, Peaches, Stone Fruit 1.0-2.0",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per pesco: 1,0–2,0 m = 100–200 cm (valore conservativo 100 cm).",
+  "punto": "Chapter 8, Table 22 (Fruit Trees)",
+  "range": [
+   100,
+   200
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 100,
+  "verificato": "2026-12-24"
  },
  "pesco.tmin": {
   "cit": "Approximate lethal temperatures for dormant fruit buds ... Peach -13 -25",
@@ -1744,6 +2066,20 @@ const FONTI =
    7.5
   ],
   "verificato": "2026-12-20"
+ },
+ "pomodoro.profondita_cm": {
+  "cit": "Tomato 0.7-1.5",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per pomodoro: 0,7–1,5 m = 70–150 cm (valore conservativo 70 cm).",
+  "punto": "Chapter 8, Table 22 (Solanum Family)",
+  "range": [
+   70,
+   150
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 70,
+  "verificato": "2026-12-24"
  },
  "pomodoro.rw": {
   "cit": "Tomatoes 24 36 transplants Ma,Ju 50 lb.",
@@ -1814,6 +2150,20 @@ const FONTI =
   ],
   "verificato": "2026-12-20"
  },
+ "ribes.profondita_cm": {
+  "cit": "Berries (bushes) 0.6-1.2",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 da Berries (bushes) applicata a ribes: 0,6–1,2 m = 60–120 cm (valore conservativo 60 cm).",
+  "punto": "Chapter 8, Table 22 (Grapes and Berries)",
+  "range": [
+   60,
+   120
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 60,
+  "verificato": "2026-12-24"
+ },
  "ribes.tmin": {
   "cit": "Currants and gooseberries also are very winter hardy, tolerating temperatures as low as -22 to -31°F.",
   "lv": "calc",
@@ -1868,6 +2218,20 @@ const FONTI =
    6.0,
    7.0
   ],
+  "verificato": "2026-12-24"
+ },
+ "spinacio.profondita_cm": {
+  "cit": "Spinach 0.3-0.5",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per spinacio: 0,3–0,5 m = 30–50 cm (valore conservativo 30 cm).",
+  "punto": "Chapter 8, Table 22 (Small Vegetables)",
+  "range": [
+   30,
+   50
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 30,
   "verificato": "2026-12-24"
  },
  "spinacio.rw": {
@@ -2140,6 +2504,20 @@ const FONTI =
   ],
   "verificato": "2026-12-20"
  },
+ "susino.profondita_cm": {
+  "cit": "Apricots, Peaches, Stone Fruit 1.0-2.0",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per susino: 1,0–2,0 m = 100–200 cm (valore conservativo 100 cm).",
+  "punto": "Chapter 8, Table 22 (Fruit Trees)",
+  "range": [
+   100,
+   200
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 100,
+  "verificato": "2026-12-24"
+ },
  "susino.tmin": {
   "cit": "Approximate lethal temperatures for dormant fruit buds ... Plum (European) -15 -26",
   "lv": "fonte",
@@ -2171,6 +2549,20 @@ const FONTI =
    6.8
   ],
   "verificato": null
+ },
+ "trombetta.profondita_cm": {
+  "cit": "Pumpkin, Winter Squash 1.0-1.5",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per zucca invernale / Cucurbita moschata: 1,0–1,5 m = 100–150 cm (valore conservativo 100 cm).",
+  "punto": "Chapter 8, Table 22 (Vegetables - Cucumber Family)",
+  "range": [
+   100,
+   150
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 100,
+  "verificato": "2026-12-24"
  },
  "trombetta.rw": {
   "cit": "Squash, vine 36 72 seeds or trp. Ju 20 fruits",
@@ -2232,6 +2624,20 @@ const FONTI =
   ],
   "verificato": "2026-12-20"
  },
+ "vite.profondita_cm": {
+  "cit": "Grapes ... - Wine 1.0-2.0",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per vite da vino: 1,0–2,0 m = 100–200 cm (valore conservativo 100 cm).",
+  "punto": "Chapter 8, Table 22 (Grapes and Berries)",
+  "range": [
+   100,
+   200
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 100,
+  "verificato": "2026-12-24"
+ },
  "vite.tmin": {
   "cit": "Approximate lethal temperatures for dormant fruit buds ... Grape (vinifera) -8 to -15 -22 to -26",
   "lv": "calc",
@@ -2263,6 +2669,20 @@ const FONTI =
    7.5
   ],
   "verificato": "2026-12-20"
+ },
+ "zucchina.profondita_cm": {
+  "cit": "Squash, Zucchini 0.6-1.0",
+  "lv": "calc",
+  "nota": "Profondità radicale massima effettiva (Zr) FAO-56 Tab. 22 per zucchina: 0,6–1,0 m = 60–100 cm (valore conservativo 60 cm).",
+  "punto": "Chapter 8, Table 22 (Vegetables - Cucumber Family)",
+  "range": [
+   60,
+   100
+  ],
+  "ref": "Allen R.G., Pereira L.S., Raes D., Smith M., FAO Irrigation and Drainage Paper 56, 1998",
+  "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "valore": 60,
+  "verificato": "2026-12-24"
  },
  "zucchina.rw": {
   "cit": "Squash, bush 24 48 seeds or trp. Ju,Jl 25 fruit",

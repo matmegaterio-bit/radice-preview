@@ -945,7 +945,7 @@ window.RADICE_MODULI = (function () {
     var depStatus = "mid", depLabel = "Non verificato", depAction = "Dato specifico coltura non ancora verificato in fonte.";
     if (depSpec != null) {
       if (s.depth >= depSpec) { depStatus = "good"; depLabel = "OK"; depAction = "Profondità sufficiente per le radici."; }
-      else if (s.depth >= depSpec * 0.75) { depStatus = "mid"; depLabel = "Al limite"; depAction = "Valuta aiuola baulata o bancale per aumentare lo strato utile."; }
+      else if (s.depth >= depSpec * 0.75) { depStatus = "mid"; depLabel = "Al limite"; depAction = "Valuta aiuola baulata o bancale per aumentare lo strato utile (soglia «Al limite» = indicazione generale)."; }
       else { depStatus = "bad"; depLabel = "Fuori fascia"; depAction = "Terreno poco profondo: usa bancali rialzati o scegli colture a radice superficiale."; }
     } else if (s.depth < 30) {
       depStatus = "mid"; depLabel = "Attenzione";
@@ -1054,11 +1054,13 @@ window.RADICE_MODULI = (function () {
         bySc[sc.id] = { id: sc.id, label: sc.shortLabel, m3: totIrr, available: sc.available };
       });
       var vals = [bySc.umido.m3, bySc.medio.m3, bySc.secco.m3];
+      var allAvailable = !!(bySc.umido.available && bySc.secco.available);
       waterEnv = {
         minM3: Math.min.apply(null, vals),
         midM3: bySc.medio.m3,
         maxM3: Math.max.apply(null, vals),
-        bySc: bySc
+        bySc: bySc,
+        allAvailable: allAvailable
       };
     }
 
@@ -1094,7 +1096,9 @@ window.RADICE_MODULI = (function () {
   function renderPlausibilitaHTML(F, R, fd) {
     var P = calcPlausibilita(F, R, fd);
     var waterTxt = P.waterEnv
-      ? nf(P.waterEnv.minM3, 1) + " – " + nf(P.waterEnv.midM3, 1) + " – " + nf(P.waterEnv.maxM3, 1) + " m³" + calcBadge("inviluppo scenari umido / medio / secco ARPA/ARPAL")
+      ? (P.waterEnv.allAvailable
+          ? nf(P.waterEnv.minM3, 1) + " – " + nf(P.waterEnv.midM3, 1) + " – " + nf(P.waterEnv.maxM3, 1) + " m³" + calcBadge("inviluppo approssimato scenari umido / medio / secco ARPA/ARPAL")
+          : nf(P.waterEnv.midM3, 1) + ' m³ <span class="dim">(solo medio: scenari secco/umido non verificati per questo territorio)</span>')
       : "—";
     var roofTxt = P.roofRange
       ? nf(P.roofRange.loM3, 1) + " – " + nf(P.roofRange.hiM3, 1) + " m³/anno" + badge("pioggia.coeff_deflusso_tetto")
@@ -1132,6 +1136,7 @@ window.RADICE_MODULI = (function () {
         '<div><span>Colture aggiornate con «sperimenta»</span><b>' + P.withObsCount + "</b></div>" +
       "</div>" +
       rowsHtml +
+      '<p class="note">Nota acqua irrigua: l\'inviluppo umido/medio/secco è un\'approssimazione ottenuta scalando la pioggia utile già calcolata per l\'annata selezionata con i fattori ARPA/ARPAL.</p>' +
     "</div>";
   }
 
