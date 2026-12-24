@@ -13,17 +13,17 @@ const FONTI =
   "verificato": "2026-12-06"
  },
  "aglio.ph": {
-  "cit": "Garlic grows best in well-drained, moisture-retentive soil with pH between 6.0 and 7.0.",
+  "cit": "Garlic Production ... Soils that are rich in organic matter with a pH of 6.0–6.5 are best.",
   "lv": "fonte",
-  "nota": "Intervallo di pH ottimale per aglio in suolo ben drenato.",
-  "punto": "Sezione Quick facts / Preparing the soil (Soil pH and fertility)",
-  "ref": "Schuh M., Rosen C.J., Tong C., UMN Extension, 2026",
-  "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-garlic",
+  "nota": "Intervallo di pH consigliato per l'aglio (Penn State Extension; in alternativa Colorado State riporta 6.5–7.5).",
+  "punto": "Sezione Site Selection and Planting (titolo pagina «Garlic Production»)",
+  "ref": "Ford T.G., Fronk L., Kime L.F., Harper J.K., Bogash S.M., Orzolek M.D., Penn State Extension, Garlic Production, 2023",
+  "url": "https://extension.psu.edu/garlic-production",
   "valore": [
    6.0,
-   7.0
+   6.5
   ],
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "aglio.rw": {
   "cit": "Space the cloves 3–6 inches apart in rows and 9–24 inches between rows",
@@ -79,12 +79,12 @@ const FONTI =
  "agrumi.tmin": {
   "cit": "Temperatures below 25 °F, especially for extended periods, can cause significant damage to citrus trees.",
   "lv": "calc",
-  "nota": "Soglia di danno severo agli agrumi: (25 - 32) × 5/9 = -3,9 °C; frutti e foglie giovani subiscono danni già sotto -1,1 °C (30 °F).",
-  "punto": "Sezione Cold Protection",
+  "nota": "Soglia di danno severo agli agrumi: (25 - 32) × 5/9 = -3,9 °C (esposizione prolungata sotto 25 °F).",
+  "punto": "Sezione Winter Care",
   "ref": "Jeffers A., Clemson Extension HGIC 1363, 2022",
   "url": "https://hgic.clemson.edu/factsheet/container-citrus-production/",
   "valore": -3.9,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "albicocco.ch": {
   "cit": "Apricots are best adapted to areas with adequate chilling, which for apricots is 600 to 900 hours below 45° F.",
@@ -138,17 +138,17 @@ const FONTI =
   "verificato": "2026-12-06"
  },
  "asparago.ph": {
-  "cit": "Asparagus grows best in well-drained soils with a pH between 6.5 and 7.0; it does not tolerate extremely acidic soils.",
+  "cit": "Home Garden Asparagus ... Soil pH should be between 6.5 and 7.0 for best results.",
   "lv": "fonte",
-  "nota": "Intervallo di pH ottimale per asparago; tollera fino a pH leggermente alcalini (7.0-8.0, USU) ma non suoli molto acidi.",
-  "punto": "Sezione Soil pH and fertility for asparagus",
-  "ref": "Tong C., Schuh M., MacKenzie J., Klodd A., UMN Extension, 2026",
-  "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-asparagus",
+  "nota": "Intervallo di pH per asparago da orto (UGA Extension C1026; in alternativa Penn State riporta 6.2–7.0).",
+  "punto": "Testo della circolare C1026 (titolo pagina «Home Garden Asparagus»)",
+  "ref": "Westerfield R., Florkowska M., UGA Extension, Home Garden Asparagus (C1026), rev. 2023",
+  "url": "https://fieldreport.caes.uga.edu/publications/C1026/home-garden-asparagus/",
   "valore": [
    6.5,
    7.0
   ],
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "asparago.rw": {
   "cit": "Asparagus 18 60 crowns Perennial 5 lb.",
@@ -217,7 +217,7 @@ const FONTI =
   "ref": "NC State Extension Gardener Plant Toolbox, Cynara cardunculus Scolymus Group, 2026",
   "url": "https://plants.ces.ncsu.edu/plants/cynara-cardunculus-scolymus-group/",
   "valore": 1.52,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "carciofo.sp": {
   "cit": "Artichokes do best in moist, rich, well-drained soil and full sun. Space plants roughly 5 ft apart.",
@@ -259,17 +259,17 @@ const FONTI =
   "verificato": "2026-12-06"
  },
  "carota.ph": {
-  "cit": "Carrots thrive when soil pH is neutral to slightly acidic, between 6 and 7.",
+  "cit": "Soil pH for carrots can range from 5.8 to 6.7.",
   "lv": "fonte",
-  "nota": "Intervallo di pH ottimale per carota.",
-  "punto": "Sezione Soil pH and fertility",
-  "ref": "Schuh M. & MacKenzie J., UMN Extension, 2022",
-  "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-carrots-and-parsnips",
+  "nota": "Intervallo di pH ammesso per la carota in orto (UGA Extension Colquitt County).",
+  "punto": "Testo dell'articolo Home Garden Carrots",
+  "ref": "Kichler J., UGA Extension (Colquitt County), Home Garden Carrots, 2021",
+  "url": "https://site.extension.uga.edu/colquitthomeowners/2021/10/home-garden-carrots/",
   "valore": [
-   6.0,
-   7.0
+   5.8,
+   6.7
   ],
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "carota.rw": {
   "cit": "Carrots 3 15 seed Ap,Ma,Ju,Jl 10 lb.",
@@ -439,17 +439,17 @@ const FONTI =
   "verificato": "2026-12-06"
  },
  "cipolla.ph": {
-  "cit": "Onions grow best in well-drained soil with a pH between 6.0 and 7.0 and high organic matter.",
+  "cit": "Onion Production ... The soil should not be compacted, and the pH should be 5.8 to 6.6.",
   "lv": "fonte",
-  "nota": "Intervallo di pH ottimale per cipolla in suolo ben drenato ricco di sostanza organica.",
-  "punto": "Sezione Soil preparation and planting",
-  "ref": "Schuh M., Tong C., UMN Extension, 2024",
-  "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-onions",
+  "nota": "Intervallo di pH consigliato per la cipolla in suolo non compattato (Penn State Extension).",
+  "punto": "Sezione Production Considerations (titolo pagina «Onion Production»)",
+  "ref": "Sanchez E., Ford T., Kime L.F., Harper J.K., Orzolek M.D., Harsh R.M., Penn State Extension, Onion Production, 2020",
+  "url": "https://extension.psu.edu/onion-production",
   "valore": [
-   6.0,
-   7.0
+   5.8,
+   6.6
   ],
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "cipolla.rw": {
   "cit": "Onions, dry 4 15 seed,trp.sets Ap 10 lb.",
@@ -1032,17 +1032,17 @@ const FONTI =
   "verificato": "2026-12-06"
  },
  "lattuga.ph": {
-  "cit": "Neutral-alkaline (7.0 to 8.0) ... Carrot Lettuce Parsley Spinach",
+  "cit": "Like many other garden crops, lettuce prefers a slightly acidic soil with a pH of 6.0 to 6.5.",
   "lv": "fonte",
-  "nota": "Tolleranza ai suoli neutro-alcalini (7,0-8,0) per lattuga; intervallo ottimale generale dell'orto 6,0-7,2 (stessa fonte).",
-  "punto": "Table 1. Soil pH adaptation of some common garden plants",
-  "ref": "Cox L. & Koenig R., Utah State University Extension, 2010",
-  "url": "https://extension.usu.edu/yardandgarden/research/solutions-to-soil-problems-ii-high-ph",
+  "nota": "Intervallo di pH ottimale per la lattuga in orto (UGA Extension C1018; sostituisce la fascia di tolleranza alcalina Utah 7,0–8,0).",
+  "punto": "Sezione Soil Requirements (titolo pagina «Home Garden Lettuce»)",
+  "ref": "Westerfield R., UGA Extension, Home Garden Lettuce (Circular 1018), rev. 13/07/2022",
+  "url": "https://fieldreport.caes.uga.edu/publications/C1018/",
   "valore": [
-   7.0,
-   8.0
+   6.0,
+   6.5
   ],
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "lattuga.rw": {
   "cit": "Lettuce,Leaf,Romaine 8 15 seed or trp. Ap,Ma,Au,Se 15 heads",
@@ -1079,7 +1079,7 @@ const FONTI =
   "ref": "Snipes Z., Brown T., Clemson Extension HGIC 1267, 2026",
   "url": "https://hgic.clemson.edu/factsheet/how-much-to-grow-planning-for-year-round-garden-productivity/",
   "valore": 5.53,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "ler.soglia_vantaggio": {
   "cit": "LER greater than 1.0 indicates interspecific stimulation and a land use advantage from intercropping.",
@@ -1219,17 +1219,17 @@ const FONTI =
   "verificato": "2026-12-18"
  },
  "mais.ph": {
-  "cit": "The ideal soil pH for corn is 5.8-7.0.",
+  "cit": "Sweet Corn Production ... Soil should have a pH between 5.8 and 6.6.",
   "lv": "fonte",
-  "nota": "Intervallo di pH ideale per mais (Zea mays).",
-  "punto": "Sezione Sweet corn / Corn – Soil fertility",
-  "ref": "Hoidal N. et al., UMN Extension, 2024",
-  "url": "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/growing-staple-vegetables-from-around-the-world-in-minnesota",
+  "nota": "Intervallo di pH per il mais dolce da orto (Zea mays, Penn State Extension).",
+  "punto": "Sezione Site Selection (titolo pagina «Sweet Corn Production»)",
+  "ref": "Sanchez E., Kime L.F., Harper J.K., Penn State Extension, Sweet Corn Production, 2023",
+  "url": "https://extension.psu.edu/sweet-corn-production",
   "valore": [
    5.8,
-   7.0
+   6.6
   ],
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "mais.rw": {
   "cit": "Corn, Sweet 12 24 seed Ma,Ju 10 ears",
@@ -1693,12 +1693,12 @@ const FONTI =
  "pioggia.coeff_deflusso_tetto": {
   "cit": "A runoff coefficient of 0.8 means that 80% of the rainfall will be collected.",
   "lv": "fonte",
-  "nota": "Coefficiente di deflusso prudenziale per tetto impermeabile: Volume_L = Area_m2 × Pioggia_mm × 0,8.",
+  "nota": "Coefficiente di deflusso prudenziale adottato nello studio per tetto in cemento (0,8; Tab. 1 dello stesso articolo: 0,6–0,8 cemento, 0,8–0,9 tegole): Volume_L = Area_m2 × Pioggia_mm × 0,8.",
   "punto": "Sezione 2.4 Catchment Area and Runoff Coefficient (RC)",
   "ref": "Biswas B.K. & Mandal B.H., Int. Sch. Res. Notices (PMC4897113), 2014",
   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4897113/",
   "valore": 0.8,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "pioggia.first_flush_l_m2": {
   "cit": "The first flush diverter uses conveyance piping designed to divert one gallon of water per one hundred square feet of roof area",
@@ -1842,20 +1842,20 @@ const FONTI =
   "ref": "FAO (Allen, Pereira, Raes, Smith), Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56, 1998",
   "url": "https://www.fao.org/3/x0490e/x0490e0b.htm",
   "valore": 1.0,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "spinacio.ph": {
-  "cit": "Neutral-alkaline (7.0 to 8.0) ... Carrot Lettuce Parsley Spinach",
+  "cit": "follow the results of a soil test to maintain a soil pH between 6.0 and 7.0.",
   "lv": "fonte",
-  "nota": "Tolleranza ai suoli neutro-alcalini (7,0-8,0) per spinacio.",
-  "punto": "Table 1. Soil pH adaptation of some common garden plants",
-  "ref": "Cox L. & Koenig R., Utah State University Extension, 2010",
-  "url": "https://extension.usu.edu/yardandgarden/research/solutions-to-soil-problems-ii-high-ph",
+  "nota": "Intervallo di pH consigliato per lo spinacio in orto (Clemson Extension HGIC 1320; sostituisce la fascia di tolleranza alcalina Utah 7,0–8,0).",
+  "punto": "Sezione Fertilizing (titolo pagina «Spinach», HGIC 1320)",
+  "ref": "Smith P., Shaughnessy D., Polomski R.F., rev. Ballew J., Clemson Extension HGIC 1320, Spinach, rev. 07/05/2020",
+  "url": "https://hgic.clemson.edu/factsheet/spinach/",
   "valore": [
-   7.0,
-   8.0
+   6.0,
+   7.0
   ],
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "spinacio.rw": {
   "cit": "Spinach 4 18 seeds Ap,Se 7 lb.",
@@ -1865,7 +1865,7 @@ const FONTI =
   "ref": "Nitzsche P., Reiners S., Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/fs129/",
   "valore": 0.46,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "spinacio.sp": {
   "cit": "Spinach 4 18 seeds Ap,Se 7 lb.",
@@ -1875,7 +1875,7 @@ const FONTI =
   "ref": "Nitzsche P., Reiners S., Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/fs129/",
   "valore": 0.1,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "spinacio.tmin": {
   "cit": "Crops from more-temperate regions can withstand light freezes (28 to 32 degrees Fahrenheit): ... Rhubarb Spinach",
@@ -1885,7 +1885,7 @@ const FONTI =
   "ref": "Burrows R., SDSU Extension, 2023",
   "url": "https://extension.sdstate.edu/fall-frost-tolerance-common-vegetables",
   "valore": -2.2,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "spinacio.y": {
   "cit": "Spinach 4 18 seeds Ap,Se 7 lb.",
@@ -1895,7 +1895,7 @@ const FONTI =
   "ref": "Nitzsche P., Reiners S., Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/fs129/",
   "valore": 2.28,
-  "verificato": null
+  "verificato": "2026-12-24"
  },
  "suolo.awc_argilloso_mm_m": {
   "cit": "Silty clay and clay 0.13-0.18",
@@ -2277,7 +2277,7 @@ const FONTI =
   "ref": "Snipes Z., Brown T., Clemson Extension HGIC 1267, 2026",
   "url": "https://hgic.clemson.edu/factsheet/how-much-to-grow-planning-for-year-round-garden-productivity/",
   "valore": 3.05,
-  "verificato": null
+  "verificato": "2026-12-24"
  }
 }
 ;
