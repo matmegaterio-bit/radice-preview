@@ -998,6 +998,29 @@ const FONTI =
   "valore": 37.9,
   "verificato": "2026-12-20"
  },
+ "basilico.ph": {
+  "cit": "The well-drained soil should have a pH of 6 to 7 and contain a moderate amount of organic matter.",
+  "lv": "calc",
+  "nota": "Intervallo di pH valido per le erbe aromatiche in generale (la pagina non lo specifica per il solo basilico), applicato al basilico: 6–7 (sostituisce il segnaposto 6–7,5). Per il rosmarino non lo si applica: la stessa pagina non lo distingue dalle altre erbe e si lascia il segnaposto, in attesa di una fonte dedicata.",
+  "punto": "Sezione Soil and fertilization (erbe in generale)",
+  "ref": "Clemson Cooperative Extension HGIC 1311, Herbs (Russ K., Pertuit A., agg. 25/11/2019)",
+  "url": "https://hgic.clemson.edu/factsheet/herbs/",
+  "valore": [
+   6,
+   7
+  ],
+  "verificato": "2026-12-25"
+ },
+ "fico.bear": {
+  "cit": "Quite often, it may be three or four years before the plant matures a crop",
+  "lv": "calc",
+  "nota": "Anni al primo raccolto del fico = 3–4 («spesso»): Radice usa il valore prudente basso, 3 anni (coincide con il valore già in uso, ora con fonte).",
+  "punto": "Sezione sulla messa a frutto del fico",
+  "ref": "Polomski R.F., Figs: How to Grow and Care for Figs in South Carolina, Clemson Cooperative Extension HGIC 1353, agg. 27/10/2025",
+  "url": "https://hgic.clemson.edu/factsheet/figs/",
+  "valore": 3,
+  "verificato": "2026-12-25"
+ },
  "fagiolo.kc": {
   "cit": "Beans, green 0.5 1.05 0.90 0.4",
   "lv": "fonte",
@@ -1216,6 +1239,16 @@ const FONTI =
   "valore": 1.8,
   "verificato": "2026-12-20"
  },
+ "lampone.bear": {
+  "cit": "Raspberry (red) | 8 | 3 | 3-5 | 1 | 5-12",
+  "lv": "fonte",
+  "nota": "Età media al primo raccolto del lampone rosso = 1 anno (colonna «Average bearing age (years)»).",
+  "punto": "Table 1. Space requirement, yield, bearing age, and life expectancy of small-fruit plants, riga Raspberry (red)",
+  "ref": "Samtani J.B., Rafie R., Wolf T.K., Small Fruit in the Home Garden, Virginia Cooperative Extension 426-840 (SPES-399P) (data di revisione non leggibile dal fetch)",
+  "url": "https://www.pubs.ext.vt.edu/426/426-840/426-840.html",
+  "valore": 1,
+  "verificato": "2026-12-25"
+ },
  "lampone.ch": {
   "cit": "Winter injury in brambles (raspberries and blackberries) ... The chilling requirement for most brambles is usually between 800 and 1,000 hours",
   "lv": "calc",
@@ -1234,6 +1267,16 @@ const FONTI =
   "ref": "FAO (Allen, Pereira, Raes, Smith), Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56, 1998",
   "url": "https://www.fao.org/3/x0490e/x0490e0b.htm",
   "verificato": "2026-12-18"
+ },
+ "lampone.life": {
+  "cit": "Raspberry (red) | 8 | 3 | 3-5 | 1 | 5-12",
+  "lv": "calc",
+  "nota": "Durata attesa del lampone rosso = 5–12 anni (colonna «Life expectancy (years)»): punto medio 8,5, arrotondato a 9 anni (sostituisce il segnaposto 10). Con buona gestione la pagina dice che si può superare i 10 anni.",
+  "punto": "Table 1. Space requirement, yield, bearing age, and life expectancy of small-fruit plants, riga Raspberry (red)",
+  "ref": "Samtani J.B., Rafie R., Wolf T.K., Small Fruit in the Home Garden, Virginia Cooperative Extension 426-840 (SPES-399P) (data di revisione non leggibile dal fetch)",
+  "url": "https://www.pubs.ext.vt.edu/426/426-840/426-840.html",
+  "valore": 9,
+  "verificato": "2026-12-25"
  },
  "lampone.ph": {
   "cit": "Neutral-acidic (6.0 to 7.0) ... Raspberry Grape",
@@ -1271,6 +1314,33 @@ const FONTI =
   "url": "https://extension.psu.edu/small-fruit-cold-hardiness-winter-injury-in-brambles",
   "valore": -23.3,
   "verificato": "2026-12-20"
+ },
+ "lampone.yt": {
+  "cit": "Raspberry (red) | 8 | 3 | 3-5 | 1 | 5-12",
+  "lv": "calc",
+  "nota": "Resa annua per pianta = 3–5 lb (colonna «Annual yield per plant (pounds)»): 3 × 0,4536 = 1,4 kg; 5 × 0,4536 = 2,3 kg; punto medio 4 lb = 1,8 kg. Sostituisce il segnaposto 1,0 kg. Vale per piante adulte in buona gestione.",
+  "punto": "Table 1. Space requirement, yield, bearing age, and life expectancy of small-fruit plants, riga Raspberry (red)",
+  "range": [
+   1.4,
+   2.3
+  ],
+  "ref": "Samtani J.B., Rafie R., Wolf T.K., Small Fruit in the Home Garden, Virginia Cooperative Extension 426-840 (SPES-399P) (data di revisione non leggibile dal fetch)",
+  "url": "https://www.pubs.ext.vt.edu/426/426-840/426-840.html",
+  "valore": 1.8,
+  "verificato": "2026-12-25"
+ },
+ "lavanda.ph": {
+  "cit": "Alkaline (>8.0) ... Neutral (6.0-8.0)",
+  "lv": "calc",
+  "nota": "La scheda elenca come adatti i suoli neutri (6,0–8,0) e alcalini (>8,0); la descrizione dice che preferisce suoli da neutri ad alcalini. Radice usa 6–8 (limite alto prudente: la fonte non dà un massimo); sostituisce il segnaposto 6,5–8.",
+  "punto": "Sezione Describe Your Garden – Soil pH",
+  "ref": "NC State Extension Gardener Plant Toolbox, Lavandula angustifolia, 2026",
+  "url": "https://plants.ces.ncsu.edu/plants/lavandula-angustifolia/",
+  "valore": [
+   6,
+   8
+  ],
+  "verificato": "2026-12-25"
  },
  "lattuga.kc": {
   "cit": "Lettuce 1.00 0.95 0.3",
@@ -1669,6 +1739,16 @@ const FONTI =
   "valore": 2.7,
   "verificato": "2026-12-20"
  },
+ "mirtillo.bear": {
+  "cit": "Blueberry | 6 | 5 | 4-6 | 3 | 20-30",
+  "lv": "fonte",
+  "nota": "Età media al primo raccolto del mirtillo = 3 anni (colonna «Average bearing age (years)»). Il testo aggiunge che alcune varietà fruttificano già al secondo anno: Radice usa il valore medio di tabella. Sostituisce il segnaposto precedente (2 anni).",
+  "punto": "Table 1. Space requirement, yield, bearing age, and life expectancy of small-fruit plants, riga Blueberry",
+  "ref": "Samtani J.B., Rafie R., Wolf T.K., Small Fruit in the Home Garden, Virginia Cooperative Extension 426-840 (SPES-399P) (data di revisione non leggibile dal fetch)",
+  "url": "https://www.pubs.ext.vt.edu/426/426-840/426-840.html",
+  "valore": 3,
+  "verificato": "2026-12-25"
+ },
  "mirtillo.ch": {
   "cit": "Most require 750 hours of chilling below 45°F.",
   "lv": "fonte",
@@ -1679,6 +1759,16 @@ const FONTI =
   "valore": 750,
   "verificato": "2026-12-25"
  },
+ "mirtillo.full": {
+  "cit": "Full production is reached in about six years, with a yield of 4 to 6 quarts per plant",
+  "lv": "fonte",
+  "nota": "Anni a piena produzione del mirtillo = circa 6 (sostituisce il segnaposto 5). La stessa frase dà la resa in «quarts» mentre la tabella la dà in libbre: Radice usa la tabella (vedi mirtillo.yt).",
+  "punto": "Sezione Blueberries, paragrafo sulla produzione",
+  "ref": "Samtani J.B., Rafie R., Wolf T.K., Small Fruit in the Home Garden, Virginia Cooperative Extension 426-840 (SPES-399P) (data di revisione non leggibile dal fetch)",
+  "url": "https://www.pubs.ext.vt.edu/426/426-840/426-840.html",
+  "valore": 6,
+  "verificato": "2026-12-25"
+ },
  "mirtillo.kc": {
   "cit": "Berries (bushes) 0.30 1.05 0.50",
   "lv": "calc",
@@ -1687,6 +1777,16 @@ const FONTI =
   "ref": "FAO (Allen, Pereira, Raes, Smith), Crop evapotranspiration - Guidelines for computing crop water requirements - FAO Irrigation and drainage paper 56, 1998",
   "url": "https://www.fao.org/3/x0490e/x0490e0b.htm",
   "verificato": "2026-12-18"
+ },
+ "mirtillo.life": {
+  "cit": "Blueberry | 6 | 5 | 4-6 | 3 | 20-30",
+  "lv": "calc",
+  "nota": "Durata attesa del mirtillo = 20–30 anni (colonna «Life expectancy (years)»); Radice usa il punto medio, 25 anni.",
+  "punto": "Table 1. Space requirement, yield, bearing age, and life expectancy of small-fruit plants, riga Blueberry",
+  "ref": "Samtani J.B., Rafie R., Wolf T.K., Small Fruit in the Home Garden, Virginia Cooperative Extension 426-840 (SPES-399P) (data di revisione non leggibile dal fetch)",
+  "url": "https://www.pubs.ext.vt.edu/426/426-840/426-840.html",
+  "valore": 25,
+  "verificato": "2026-12-25"
  },
  "mirtillo.ph": {
   "cit": "Acid-loving plants (pH 5.0 to 5.5): Azaleas, rhododendrons, blueberries and conifers",
@@ -1724,6 +1824,20 @@ const FONTI =
   "url": "https://www.canr.msu.edu/news/cold-weather-is-coming-but-is-it-too-cold-for-fruit-likely-not",
   "valore": -32,
   "verificato": null
+ },
+ "mirtillo.yt": {
+  "cit": "Blueberry | 6 | 5 | 4-6 | 3 | 20-30",
+  "lv": "calc",
+  "nota": "Resa annua per pianta = 4–6 lb (colonna «Annual yield per plant (pounds)»): 4 × 0,4536 = 1,8 kg; 6 × 0,4536 = 2,7 kg; punto medio 5 lb = 2,3 kg. Vale per piante adulte; la resa dipende da vigore e potatura. Sostituisce il segnaposto 2,5 kg.",
+  "punto": "Table 1. Space requirement, yield, bearing age, and life expectancy of small-fruit plants, riga Blueberry",
+  "range": [
+   1.8,
+   2.7
+  ],
+  "ref": "Samtani J.B., Rafie R., Wolf T.K., Small Fruit in the Home Garden, Virginia Cooperative Extension 426-840 (SPES-399P) (data di revisione non leggibile dal fetch)",
+  "url": "https://www.pubs.ext.vt.edu/426/426-840/426-840.html",
+  "valore": 2.3,
+  "verificato": "2026-12-25"
  },
  "noce.D": {
   "cit": "English Walnut is a broadleaf deciduous tree that usually grows 40 to 60 feet tall and equally as wide",
