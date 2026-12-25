@@ -398,6 +398,13 @@ const FONTI =
   "lv": "calc",
   "nota": "10 lb = 4,536 kg per 10 ft di fila (3,048 m) con file a 15 in (0,381 m): 4,536/(3,048×0,381) = 3,91 kg/m².",
   "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows» e «Avg. Yield per 10 ft. of Row», riga Carrots",
+  "range": [
+   2.73,
+   3.91
+  ],
+  "range_cit": "| Carrots | Thin to 1.5-2 in | 6-12 in | 1/20 oz seed | 7-10 lbs | 10-30 | 1 | 2 |",
+  "range_nota": "Intervallo da Virginia Cooperative Extension 426-331 (tabella 5): 7–10 lb per 10 ft = 3,175–4,536 kg su 3,048 m × 0,381 m (interfila 15 in, la stessa del valore; la tabella dà 6–12 in) = 2,73–3,91 kg/m²; il valore 3,91 (Rutgers) coincide con il massimo.",
+  "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
   "valore": 3.91,
@@ -1076,14 +1083,21 @@ const FONTI =
   "verificato": "2026-12-18"
  },
  "fagiolo.y": {
-  "cit": "Beans, Snap, bush 4 24 seed Ma,Ju,Jl 6 lb.",
+  "cit": "| Beans, bush | 1-3 in | 24-36 in | 1 oz seed | 3-5 lbs | 10 | 4 | 0 |",
   "lv": "calc",
-  "nota": "6 lb = 2,722 kg per 10 ft di fila (3,048 m) con file a 24 in (0,610 m): 2,722/(3,048×0,610) = 1,46 kg/m² (fagiolo nano da baccello fresco, coerente con fagiolo.kc).",
-  "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows» e «Avg. Yield per 10 ft. of Row», riga Beans, snap (bush)",
-  "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
-  "url": "https://njaes.rutgers.edu/FS129",
-  "valore": 1.46,
-  "verificato": "2026-12-18"
+  "nota": "Punto medio 4 lb (3–5) = 1,814 kg per 10 ft di fila (3,048 m) con file a 24 in (0,6096 m): 1,814/(3,048×0,6096) = 0,98 kg/m² (fagiolo nano). Prima 1,46 (Rutgers FS129, 6 lb/10 ft): fuori dall'intervallo VCE, quindi sostituito con il punto medio VCE, più prudente.",
+  "punto": "Table 5. Guidelines for planting crops, approximate yield, plants per person, and number of plantings by season, riga Beans, bush",
+  "range": [
+   0.73,
+   1.22
+  ],
+  "range_cit": "| Beans, bush | 1-3 in | 24-36 in | 1 oz seed | 3-5 lbs | 10 | 4 | 0 |",
+  "range_nota": "Intervallo da Virginia Cooperative Extension 426-331 (tabella 5): 3–5 lb per 10 ft = 1,361–2,268 kg su 3,048 m × 0,6096 m (interfila 24 in, il minimo della tabella 24–36 in e quella usata dal modello) = 0,73–1,22 kg/m²; contiene il valore 0,98.",
+  "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
+  "ref": "Virginia Cooperative Extension, Home Vegetable Gardening (pub. 426-331 / SPES-673P), 2025",
+  "url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
+  "valore": 0.98,
+  "verificato": "2026-12-25"
  },
  "fragola.kc": {
   "cit": "Strawberries 0.40 0.85 0.75 0.2",
@@ -2134,6 +2148,13 @@ const FONTI =
   "lv": "calc",
   "nota": "12 lb = 5,443 kg per 10 ft di fila (3,048 m) con file a 15 in (0,381 m): 5,443/(3,048×0,381) = 4,69 kg/m².",
   "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows» e «Avg. Yield per 10 ft. of Row», riga Peppers",
+  "range": [
+   1.95,
+   7.03
+  ],
+  "range_cit": "| Peppers | 12-24 in | 30-36 in | 10 transplants | 5-18 lbs | 3-5 | 2 | 0 |",
+  "range_nota": "Intervallo da Virginia Cooperative Extension 426-331 (tabella 5): 5–18 lb per 10 ft = 2,268–8,165 kg su 3,048 m × 0,381 m (interfila 15 in, la stessa del valore; la tabella dà 30–36 in) = 1,95–7,03 kg/m²; contiene il valore 4,69. Molto ampio.",
+  "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
   "valore": 4.69,
@@ -2414,14 +2435,21 @@ const FONTI =
   "verificato": "2026-12-18"
  },
  "pomodoro.y": {
-  "cit": "Tomatoes 24 36 transplants Ma,Ju 50 lb.",
+  "cit": "| Tomatoes | 18-36 in | 36-50 in | 7 transplants | 15-45 lbs | 2-4 | 2 | 0 |",
   "lv": "calc",
-  "nota": "50 lb = 22,680 kg per 10 ft di fila (3,048 m) con file a 36 in (0,914 m): 22,680/(3,048×0,914) = 8,14 kg/m².",
-  "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows» e «Avg. Yield per 10 ft. of Row», riga Tomatoes",
-  "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
-  "url": "https://njaes.rutgers.edu/FS129",
-  "valore": 8.14,
-  "verificato": "2026-12-18"
+  "nota": "Punto medio 30 lb (15–45) = 13,608 kg per 10 ft di fila (3,048 m) con file a 36 in (0,9144 m): 13,608/(3,048×0,9144) = 4,88 kg/m². Prima 8,14 (Rutgers FS129, 50 lb/10 ft): fuori dall'intervallo VCE, quindi sostituito con il punto medio VCE, più prudente.",
+  "punto": "Table 5. Guidelines for planting crops, approximate yield, plants per person, and number of plantings by season, riga Tomatoes",
+  "range": [
+   2.44,
+   7.32
+  ],
+  "range_cit": "| Tomatoes | 18-36 in | 36-50 in | 7 transplants | 15-45 lbs | 2-4 | 2 | 0 |",
+  "range_nota": "Intervallo da Virginia Cooperative Extension 426-331 (tabella 5): 15–45 lb per 10 ft = 6,804–20,412 kg su 3,048 m × 0,9144 m (interfila 36 in, il minimo della tabella 36–50 in e quella usata dal modello) = 2,44–7,32 kg/m²; contiene il valore 4,88.",
+  "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
+  "ref": "Virginia Cooperative Extension, Home Vegetable Gardening (pub. 426-331 / SPES-673P), 2025",
+  "url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
+  "valore": 4.88,
+  "verificato": "2026-12-25"
  },
  "ribes.D": {
   "cit": "Currants grow as a multi-stemmed bush reaching about five feet tall and three to four feet wide.",

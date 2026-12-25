@@ -70,7 +70,7 @@
     const invRng = Math.round(invLo) !== Math.round(invHi) ? ` (fascia <b>${nf(invLo)}–${nf(invHi)} €</b>)` : "";
     const annRng = Math.round(annLo) !== Math.round(annHi) ? ` (fascia <b>${nf(annLo)}–${nf(annHi)} €</b>)` : "";
     return `<p>Investimento iniziale: <b>${nf(inv)} €</b>${invRng}. Spese ricorrenti: <b>${nf(ann)} €</b>/anno${annRng}.</p><p>Dei ${it.length} prezzi usati: <b>${ver}</b> da fonte, <b>${tuo}</b> inseriti da te, <b>${seg}</b> segnaposto${seg ? " " + chip("seg") : ""}.</p>`
-      + note(`Sui prezzi segnaposto è applicato un margine prudenziale di ±${cm}% (modificabile in «Costi»); sull'acqua entra anche l'intervallo umido–secco. Inserendo i tuoi preventivi in «Costi» i prezzi diventano «tuo dato» e il margine si azzera su quelle voci.`);
+      + note(`Sui prezzi segnaposto è applicato un margine prudenziale di ±${cm}% (modificabile in <a href="#costi" data-go="costi">Costi</a>); sull'acqua entra anche l'intervallo umido–secco. Inserendo i tuoi preventivi i prezzi diventano «tuo dato» e il margine si azzera su quelle voci.`);
   };
   A.rischi = F => {
     const R = forecast(F, S.opt), L = risksOf(F, R, S.opt).filter(r => r.lv !== "ok");
@@ -81,7 +81,7 @@
     const s = F.soil, cl = texClass(s.sand, s.silt, s.clay), L = recs(F).filter(r => r.st === "cons");
     return `<p>Suolo di <b>${E(F.name)}</b>: ${E(TEX[cl] || cl)}, pH ${nf(s.ph, 1)}, sostanza organica ${nf(s.so, 1)}%, profondità utile ${nf(s.depth)} cm, drenaggio ${E(s.drain)} ${chip(s.lv || "seg")}.</p>`
       + (L.length ? `<p><b>Cosa conviene fare:</b></p><ul>${L.slice(0, 5).map(r => `<li><b>${E(ACT[r.id].n)}</b>: ${E(r.why[0])}</li>`).join("")}</ul>` : "<p>Non vedo interventi urgenti.</p>")
-      + note(s.lv === "tuo" ? "Dati tuoi." : "I valori del suolo sono stimati: un'analisi vera li sostituisce e restringe l'incertezza.");
+      + note(s.lv === "tuo" ? "Dati tuoi (modificabili in <a href='#terreno' data-go='terreno'>Terreno</a>)." : "I valori del suolo sono stimati: in <a href='#terreno' data-go='terreno'>Terreno</a> puoi inserire i risultati di un'analisi vera per restringere l'incertezza.");
   };
   A.clima = F => {
     const C = climateOf(F.terr, 0), T = TERR[F.terr].n, mt = sum(C.t) / 12, pr = sum(C.p);
@@ -97,18 +97,19 @@
     const R = forecast(F, S.opt);
     return `<p>Lavoro stimato: <b>${nf(R.hours)} ore</b> all'anno; punta di ${nf(R.peak, 1)} ore/settimana. Tu ne hai ${nf(F.hoursWeek)} a disposizione.</p>` + (R.over ? `<p>In ${R.over} settimane servono più ore di quelle che hai.</p>` : "<p>Ci stai dentro tutte le settimane.</p>") + note("Le ore per coltura sono segnaposto.");
   };
+  const fmtR = r => r.map(x => nf(x, Math.abs(x) < 10 && x % 1 ? (Math.round(Math.abs(x) * 100) % 10 ? 2 : 1) : 0)).join("–");
   A.fiducia = () => {
     const c = levelCounts(), tot = sum(Object.values(c)), ok = c.fonte + c.calc + c.tuo, F = FO(), n = Object.keys(F).length;
-    const rng = Object.entries(F).filter(([k, v]) => v.range && /\.(y|yt)$/.test(k)).map(([k]) => k.split(".")[0]);
-    return `<p>Su ${nf(tot)} numeri del catalogo, <b>${nf(ok)}</b> (${nf(ok / tot * 100)}%) hanno una fonte o un tuo dato; <b>${nf(c.seg)}</b> sono ancora segnaposto ${chip("seg")}.</p><p>Le fonti verificate sono ${nf(n)}. Rese con intervallo di fonte: ${E([...new Set(rng)].join(", ") || "nessuna")}.</p>`
+    const rng = [...new Set(Object.entries(F).filter(([k, v]) => v.range && /\.(y|yt)$/.test(k)).map(([k]) => k.split(".")[0]))].map(id => SP[id] ? SP[id].n.toLowerCase() : id).sort();
+    return `<p>Su ${nf(tot)} numeri del catalogo, <b>${nf(ok)}</b> (${nf(ok / tot * 100)}%) hanno una fonte o un tuo dato; <b>${nf(c.seg)}</b> sono ancora segnaposto ${chip("seg")}.</p><p>Le fonti verificate sono ${nf(n)}. Rese con intervallo di fonte (${rng.length}): ${E(rng.join(", ") || "nessuna")}.</p>`
       + note("Dove vedi il pallino «segnaposto» il numero serve solo a provare l'app. Il dettaglio è in «Qualità dei dati».");
   };
   A.specie = (F, s) => {
-    const P = k => s.par[k], f = k => FO()[s.id + "." + k], row = (lab, v, k) => `<li>${lab}: <b>${v}</b> ${chip(srcLv(s.id + "." + k))}${f(k) && f(k).range ? ` <span class="as-n">(fonte: ${E(f(k).range.join("–"))})</span>` : ""}</li>`;
+    const P = k => s.par[k], f = k => FO()[s.id + "." + k], row = (lab, v, k) => `<li>${lab}: <b>${v}</b> ${chip(srcLv(s.id + "." + k))}${f(k) && f(k).range ? ` <span class="as-n">(fonte: ${E(fmtR(f(k).range))})</span>` : ""}</li>`;
     const L = [];
     if (P("cyc")) L.push(`<li>In campo: <b>${E(MNL[P("cyc")[0] - 1])} – ${E(MNL[P("cyc")[1] - 1])}</b>, raccolta ${E(MNL[P("hv")[0] - 1])} – ${E(MNL[P("hv")[1] - 1])}</li>`);
     if (P("y")) L.push(row("Resa", nf(P("y"), 2) + " kg/m²", "y"));
-    if (P("yt")) L.push(row("Resa a regime", nf(P("yt")) + " kg/pianta", "yt"));
+    if (P("yt")) L.push(row("Resa a regime", nf(P("yt"), P("yt") < 10 ? 1 : 0) + " kg/pianta", "yt"));
     if (P("ph")) L.push(row("pH ideale", nf(P("ph")[0], 1) + "–" + nf(P("ph")[1], 1), "ph"));
     if (P("tmin") != null) L.push(row("Temperatura minima tollerata", nf(P("tmin"), 1) + " °C", "tmin"));
     if (P("ch")) L.push(row("Ore di freddo", nf(P("ch")), "ch"));
@@ -137,7 +138,7 @@
   }
 
   /* ---------- interfaccia ---------- */
-  const SUG = ["Cosa posso coltivare qui?", "Quanto raccolgo?", "Quanta acqua serve?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?"];
+  const SUG = ["Cosa posso coltivare qui?", "Quanto raccolgo?", "Quanta acqua serve?", "Quanto costa?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?"];
   const CSS = `.as-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:28;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--forest);color:var(--on-forest);font:600 15px var(--f-d);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .as-p{position:fixed;z-index:31;right:0;bottom:0;left:0;max-width:520px;margin:0 0 0 auto;height:min(78vh,640px);display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
 .as-p[hidden]{display:none}.as-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--rule)}.as-h b{font:700 15px var(--f-d)}
