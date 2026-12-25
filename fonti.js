@@ -156,6 +156,23 @@ const FONTI =
   "valore": -32,
   "verificato": null
  },
+ "albicocco.yt": {
+  "cit": "Apricot | 13 x 20 | 3 to 6 bushels | A bushel of apricots weighs 50 pounds and yields 20 to 25 quarts.",
+  "lv": "calc",
+  "nota": "Resa media per albero di albicocco (≥10 anni, sesto 13×20 ft = 4,0×6,1 m): 3-6 bushel (Penn State Table 5.1) × 50 lb/bushel (Penn State Let's Preserve / NCHFP USDA) = 150-300 lb = 68-136 kg, punto medio 102 kg. (MU GH1502 riporta 48 lb/bu → 65-131 kg). L'intervallo include la variabilità di raccolta ma non le gelate tardive di fioritura né il portinnesto.",
+  "punto": "Penn State Extension, Home Orchards: Table 5.1 (riga Apricot) + Penn State Extension, Let's Preserve: Peaches, Apricots, Nectarines (sezione Quantity) / NCHFP",
+  "range": [
+   68,
+   136
+  ],
+  "range_cit": "Apricot | Average Yields for Trees at Least 10 Years Old: 3 to 6 bushels (50 lb/bu)",
+  "range_nota": "3 bu × 50 lb × 0,4536 = 68,0 kg; 6 bu × 50 lb × 0,4536 = 136,1 kg.",
+  "range_url": "https://extension.psu.edu/lets-preserve-peaches-apricots-nectarines",
+  "ref": "Penn State Extension (Table 5.1, agg. 2026) & Zepp M., Hirneisen A., LaBorde L. (Penn State Extension, 2023)",
+  "url": "https://extension.psu.edu/home-orchards-table-5-1-stone-fruit-spacing-and-probable-yield",
+  "valore": 102,
+  "verificato": "2026-12-25"
+ },
  "asparago.kc": {
   "cit": "Asparagus 0.5 0.957 0.30 0.2-0.8",
   "lv": "fonte",
@@ -807,6 +824,23 @@ const FONTI =
   "valore": 1.0,
   "verificato": "2026-12-20"
  },
+ "costi.recinzione": {
+  "cit": "Costruzione di recinzione rustica in legno di castagno, quercia o altre essenze forti, aventi il diametro dei piantoni di cm 10-12 | Con piantoni ad interassi di m 1,50 ed un'altezza da m 1,00 a m 1,10 fuori terra | m | 22,39 | Manod. lorda 10,74 (47.98%)",
+  "lv": "calc",
+  "nota": "Recinzione rustica in legno (piantoni di castagno a interasse 1,5 m, alta circa 1 m): 22,39 €/m è il prezzo lordo del Prezzario (include 27,6% di spese generali e utile d'impresa, cioè quanto costa farla fare a una ditta); 17,55 €/m è lo stesso prezzo senza quel 27,6% (22,39 / 1,276), cioè un riferimento per chi la costruisce da sé con materiali a prezzo di mercato. Il punto centrale 20 €/m è la media dei due. Esclusi cancello, rete metallica, scavi particolari e IVA. Con plinti in calcestruzzo (voce .010) il lordo sale a 28,06 €/m. Prezzi della Regione Piemonte 2025: indicano l'ordine di grandezza, non un preventivo.",
+  "punto": "Sezione 20 Opere a verde, voce 20.A27.B40.005",
+  "range": [
+   17.55,
+   22.39
+  ],
+  "range_cit": "20.A27.B40.005 | m | 22,39 (lordo); netto = 22,39 / 1,276 = 17,55",
+  "range_nota": "Estremo basso = prezzo senza spese generali e utile (22,39 / 1,276 = 17,55); estremo alto = prezzo lordo del Prezzario (22,39).",
+  "range_url": "https://www.servizi.piemonte.it/rsr/servizi-sp/dwd/OperePubbliche/prezzario/2025/pdf/sez20.pdf",
+  "ref": "Regione Piemonte, Prezzario Regionale delle Opere Pubbliche, Edizione 2025, Sezione 20 Opere a verde",
+  "url": "https://www.servizi.piemonte.it/rsr/servizi-sp/dwd/OperePubbliche/prezzario/2025/pdf/sez20.pdf",
+  "valore": 20,
+  "verificato": "2026-12-25"
+ },
  "compost.cn_cippato_segatura": {
   "cit": "wood chips or sawdust 100-500:1",
   "lv": "fonte",
@@ -1322,24 +1356,32 @@ const FONTI =
   "verificato": "2026-12-20"
  },
  "limone.D": {
-  "cit": "Trees should be maintained at 7 to 10 ft (2.1–3.1 m) high and 10 to 15 ft (3.1–4.6 m) wide.",
+  "cit": "Width: 10 ft. 0 in. - 15 ft. 0 in.",
   "lv": "calc",
-  "nota": "Punto medio diametro chioma mantenuto con potatura leggera per limone: (3,1 + 4,6) / 2 = 3,85 m.",
-  "punto": "Sezione Pruning",
-  "ref": "Crane J., UF/IFAS Extension HS402 (HS1153), 2024",
-  "url": "https://ask.ifas.ufl.edu/publication/HS402",
-  "valore": 3.85,
-  "verificato": null
+  "nota": "Larghezza chioma limone (Citrus × limon) da NC State Extension Gardener Plant Toolbox: 10–15 ft = 3,05–4,57 m (intervallo 3,0–4,6 m, punto medio 3,8 m). Sostituisce Ask IFAS HS402 (bloccata da redirect loop).",
+  "punto": "Scheda Citrus x limon, sezione Dimensions (Width)",
+  "range": [
+   3.0,
+   4.6
+  ],
+  "ref": "NC State Extension Gardener Plant Toolbox, Citrus x limon",
+  "url": "https://plants.ces.ncsu.edu/plants/citrus-x-limon/",
+  "valore": 3.8,
+  "verificato": "2026-12-25"
  },
  "limone.H": {
-  "cit": "The lemon tree is vigorous, upright, and spreading, with an open growth habit (Tucker and Wardowski 1976). Trees may reach 10–20 ft (3.1–6.1 m) in height (Morton 1987).",
+  "cit": "Height: 10 ft. 0 in. - 20 ft. 0 in.",
   "lv": "calc",
-  "nota": "Punto medio altezza naturale albero di limone: (3,1 + 6,1) / 2 = 4,6 m (con potatura domestica mantenibile a 2,1-3,1 m).",
-  "punto": "Sezione Description, voce Tree",
-  "ref": "Crane J., UF/IFAS Extension HS402 (HS1153), 2024",
-  "url": "https://ask.ifas.ufl.edu/publication/HS402",
+  "nota": "Altezza naturale limone (Citrus × limon) da NC State Extension Gardener Plant Toolbox: 10–20 ft = 3,05–6,10 m (intervallo 3,0–6,1 m, punto medio 4,6 m). Con potatura domestica è mantenibile più basso.",
+  "punto": "Scheda Citrus x limon, sezione Dimensions (Height)",
+  "range": [
+   3.0,
+   6.1
+  ],
+  "ref": "NC State Extension Gardener Plant Toolbox, Citrus x limon",
+  "url": "https://plants.ces.ncsu.edu/plants/citrus-x-limon/",
   "valore": 4.6,
-  "verificato": null
+  "verificato": "2026-12-25"
  },
  "limone.kc": {
   "cit": "Citrus, no ground cover ... 70% canopy 0.70 0.65 0.70",
@@ -1378,14 +1420,21 @@ const FONTI =
   "verificato": "2026-12-24"
  },
  "limone.tmin": {
-  "cit": "However, trees are susceptible to freezing temperatures: defoliated at 22–24°F (-4.4 to -5.6°C), severe wood damaged at 20°F (-6.7°C), flowers and young fruit are killed at 29°F (-1.7°C)",
-  "lv": "fonte",
-  "nota": "Soglia iniziale di defogliazione della chioma del limone (-4,4 °C / 24 °F; danno grave al legno a -6,7 °C / 20 °F; fiori e frutti giovani a -1,7 °C / 29 °F).",
-  "punto": "Sezione Climatic Adaptation",
-  "ref": "Crane J., UF/IFAS Extension HS402 (HS1153), 2024",
-  "url": "https://ask.ifas.ufl.edu/publication/HS402",
-  "valore": -4.4,
-  "verificato": null
+  "cit": "Table 1. Cold hardiness of citrus trees. ... Lemon | 26–27 (degrees F)",
+  "lv": "calc",
+  "nota": "Soglia minima di temperatura tollerata dall'albero di limone senza danni al legno: 26-27 °F = -3,3 / -2,8 °C, punto medio -3,1 °C (frutti piccoli danneggiati già a 29 °F = -1,7 °C per 30-60 min). Sostituisce Ask IFAS HS402 (bloccata da redirect loop).",
+  "punto": "Table 1. Cold hardiness of citrus trees, riga Lemon",
+  "range": [
+   -3.3,
+   -2.8
+  ],
+  "range_cit": "Lemon | 26–27 (degrees F)",
+  "range_nota": "26 °F = -3,3 °C; 27 °F = -2,8 °C.",
+  "range_url": "https://extension.msstate.edu/publications/fruit-and-nut-review-citrus",
+  "ref": "Stafne E. (rev.), Mississippi State University Extension Service, Pub. 1779 (POD-01-25)",
+  "url": "https://extension.msstate.edu/publications/fruit-and-nut-review-citrus",
+  "valore": -3.1,
+  "verificato": "2026-12-25"
  },
  "lombrico.carico_kg_m2_sett": {
   "cit": "A general guideline is to provide 1 ft2 of surface area for every pound of weekly organic waste.",

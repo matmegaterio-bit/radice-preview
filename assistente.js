@@ -50,8 +50,8 @@
     const Y = annate(F), lo = Y.sfav.lo, hi = Y.fav.hi, c = Y.media.kg;
     const top = Y.media.rows.slice().sort((a, b) => b.kg - a.kg).slice(0, 4);
     return `<p>Raccolto stimato all'anno ${S.opt.year}: <b>${kg(c)}</b>, probabile tra <b>${kg(lo)}</b> e <b>${kg(hi)}</b>.</p>`
-      + `<ul>${top.map(r => `<li>${E(r.label)}: ${kg(r.kg)} (${kg(r.lo)}–${kg(r.hi)})</li>`).join("")}</ul>`
-      + note("L'intervallo unisce annata sfavorevole/favorevole e l'incertezza dei dati. In «Prevedi», se inserisci i tuoi raccolti veri («Sperimenta»), l'intervallo si restringe. Le rese per coltura sono segnaposto tranne dove la fonte è indicata sotto «Di quali numeri mi fido?».");
+      + `<ul>${top.map(r => `<li>${E(r.label)}: ${kg(r.kg)} (${kg(r.lo)}–${kg(r.hi)}) ${chip(r.yLv || "seg")}</li>`).join("")}</ul>`
+      + note(`L'intervallo unisce annata sfavorevole/favorevole e intervalli delle fonti (${Y.media.nRangeFonte}/${Y.media.rows.length} colture con intervallo da fonte, le altre con forchetta ipotetica). In «Prevedi → Sperimenta», inserendo i tuoi raccolti reali l'intervallo si restringe.`);
   };
   A.acqua = F => {
     const Y = annate(F), a = Y.media;
@@ -62,10 +62,15 @@
       + note("Calcolo da evapotraspirazione (Hargreaves), pioggia mensile e coefficienti colturali FAO-56. Il clima dei 3 terreni è ancora da ricontrollare.");
   };
   A.costi = F => {
-    const R = forecast(F, S.opt), it = costItems(F, R), inv = sum(it.filter(i => i.g === "inv").map(i => i.tot)), ann = sum(it.filter(i => i.g === "ann").map(i => i.tot));
-    const seg = it.filter(i => i.lv === "seg").length;
-    return `<p>Investimento iniziale: <b>${nf(inv)} €</b>. Spese ricorrenti: <b>${nf(ann)} €</b> all'anno.</p><p>Dei ${it.length} prezzi usati, <b>${seg}</b> sono segnaposto${seg ? " " + chip("seg") : ""}.</p>`
-      + note("I costi sono ancora numeri secchi, senza intervallo e senza fonte: oggi servono per confrontare opzioni, non per un preventivo. Inserisci i tuoi prezzi in «Costi» e diventano «tuo dato».");
+    const R = forecast(F, S.opt), it = costItems(F, R), invL = it.filter(i => i.g === "inv"), annL = it.filter(i => i.g === "ann");
+    const inv = sum(invL.map(i => i.tot)), invLo = sum(invL.map(i => i.totLo)), invHi = sum(invL.map(i => i.totHi));
+    const ann = sum(annL.map(i => i.tot)), annLo = sum(annL.map(i => i.totLo)), annHi = sum(annL.map(i => i.totHi));
+    const ver = it.filter(i => i.lv === "fonte" || i.lv === "calc").length, tuo = it.filter(i => i.lv === "tuo").length, seg = it.filter(i => i.lv === "seg").length;
+    const cm = typeof costMarginVal === "function" ? costMarginVal() : 20;
+    const invRng = Math.round(invLo) !== Math.round(invHi) ? ` (fascia <b>${nf(invLo)}–${nf(invHi)} €</b>)` : "";
+    const annRng = Math.round(annLo) !== Math.round(annHi) ? ` (fascia <b>${nf(annLo)}–${nf(annHi)} €</b>)` : "";
+    return `<p>Investimento iniziale: <b>${nf(inv)} €</b>${invRng}. Spese ricorrenti: <b>${nf(ann)} €</b>/anno${annRng}.</p><p>Dei ${it.length} prezzi usati: <b>${ver}</b> da fonte, <b>${tuo}</b> inseriti da te, <b>${seg}</b> segnaposto${seg ? " " + chip("seg") : ""}.</p>`
+      + note(`Sui prezzi segnaposto è applicato un margine prudenziale di ±${cm}% (modificabile in «Costi»); sull'acqua entra anche l'intervallo umido–secco. Inserendo i tuoi preventivi in «Costi» i prezzi diventano «tuo dato» e il margine si azzera su quelle voci.`);
   };
   A.rischi = F => {
     const R = forecast(F, S.opt), L = risksOf(F, R, S.opt).filter(r => r.lv !== "ok");
@@ -80,8 +85,13 @@
   };
   A.clima = F => {
     const C = climateOf(F.terr, 0), T = TERR[F.terr].n, mt = sum(C.t) / 12, pr = sum(C.p);
-    return `<p><b>${E(T)}</b>: temperatura media ${nf(mt, 1)} °C, pioggia ${nf(pr)} mm all'anno, ore di freddo (nov–feb) ~${nf(C.chillTot)}.</p><p>Ultima gelata probabile a ${C.last >= 0 ? MNL[C.last] : "—"}, prima in ${C.first < 12 ? MNL[C.first] : "—"}.</p>`
-      + note("Il clima è calcolato da serie mensili ancora da ricontrollare " + chip("verif") + "; la minima assoluta è una stima.");
+    const scS = window.RADICE_SCENARI ? RADICE_SCENARI.getScenario(F.terr, "secco") : null;
+    const scU = window.RADICE_SCENARI ? RADICE_SCENARI.getScenario(F.terr, "umido") : null;
+    const scTxt = scS && scU && scS.available && scU.available
+      ? ` (tra <b>${nf(pr * scS.rainFactor)}</b> mm in anno secco e <b>${nf(pr * scU.rainFactor)}</b> mm in anno umido${scS.dTFromSource ? `; anno secco +${nf(scS.dT, 1)} °C` : ""})`
+      : "";
+    return `<p><b>${E(T)}</b>: temperatura media ${nf(mt, 1)} °C, pioggia ${nf(pr)} mm all'anno${scTxt}, ore di freddo (nov–feb) ~${nf(C.chillTot)}.</p><p>Ultima gelata probabile a ${C.last >= 0 ? MNL[C.last] : "—"}, prima in ${C.first < 12 ? MNL[C.first] : "—"}.</p>`
+      + note("Le serie mensili sono da ricontrollare " + chip("verif") + "; gli scostamenti secco/umido vengono da ARPA/ARPAL " + chip("calc") + "; la minima assoluta è una stima.");
   };
   A.tempo = F => {
     const R = forecast(F, S.opt);
