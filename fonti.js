@@ -78,17 +78,17 @@ const FONTI =
   "verificato": null
  },
  "agrumi.ph": {
-  "cit": "A pH of around 6.5 is ideal for citrus, but it can tolerate a range from 6.0 to 7.5.",
+  "cit": "Citrus prefers well-drained soil with a pH in the 6.0 to 6.5 range.",
   "lv": "fonte",
-  "nota": "Intervallo di pH tollerato dagli agrumi; valore ottimale intorno a 6,5.",
-  "punto": "Sezione Soil pH and yellowing citrus leaves",
-  "ref": "Quan J., UC Master Gardeners of Alameda County (UC ANR), 2024",
-  "url": "https://ucanr.edu/blog/over-fence-alameda-county/article/yellowing-citrus-leaves-spring-summer-and-fall-what-do",
+  "nota": "Intervallo di pH ottimale generale per Citrus spp. (stessa citazione Clemson HGIC 1364 già verificata in chinotto.ph).",
+  "punto": "Sezione Culture, voce Site Selection",
+  "ref": "Snipes Z., Clemson Extension HGIC 1364, 2024",
+  "url": "https://hgic.clemson.edu/factsheet/in-ground-citrus-production/",
   "valore": [
    6.0,
-   7.5
+   6.5
   ],
-  "verificato": null
+  "verificato": "2026-12-25"
  },
  "agrumi.tmin": {
   "cit": "Temperatures below 25 °F, especially for extended periods, can cause significant damage to citrus trees.",
@@ -491,14 +491,18 @@ const FONTI =
   "verificato": "2026-12-24"
  },
  "ciliegio.ch": {
-  "cit": "Cherries are deciduous trees available in sweet (for fresh eating) or sour (for preserving or jams) varieties. Most require between 600 to 900 chill hours (below 45 degrees Fahrenheit).",
+  "cit": "Cherries require between 800 and 1,200 chilling hours. ... Chilling hours are defined as the number of hours the temperature is below 45° F.",
   "lv": "calc",
-  "nota": "Punto medio di 600–900 ore di freddo (< 7,2 °C / 45 °F) per la maggior parte delle cultivar di ciliegio; varietà dolci ad alto freddo arrivano a 1.100–1.300 h.",
-  "punto": "Scheda Cherry – Climate / Chill hours",
-  "ref": "UC Master Gardeners of Marin County (UC ANR), Cherry, s.d.",
-  "url": "https://ucanr.edu/site/uc-marin-master-gardeners/document/cherry",
-  "valore": 750,
-  "verificato": null
+  "nota": "Punto medio dell'intervallo 800–1.200 ore di freddo sotto 45 °F (7,2 °C): (800 + 1.200) / 2 = 1.000 h.",
+  "punto": "Cultural tips for growing cherry – chilling hours",
+  "range": [
+   800,
+   1200
+  ],
+  "ref": "UC Statewide IPM Program, Cultural tips for growing cherry",
+  "url": "https://ipm.ucanr.edu/home-and-landscape/cultural-tips-for-growing-cherry/",
+  "valore": 1000,
+  "verificato": "2026-12-25"
  },
  "ciliegio.kc": {
   "cit": "Apples, Cherries, Pears ... no ground cover, killing frost 0.45 0.95 0.70",
@@ -1312,17 +1316,17 @@ const FONTI =
   "verificato": "2026-12-18"
  },
  "limone.ph": {
-  "cit": "Lemons are adapted to most well drained soils and prefer soils with a pH of 5.5 to 6.5 (Morton 1987).",
+  "cit": "Citrus prefers well-drained soil with a pH in the 6.0 to 6.5 range.",
   "lv": "fonte",
-  "nota": "Intervallo di pH preferito per limone su suoli ben drenati (5,5-6,5).",
-  "punto": "Sezione Soils",
-  "ref": "Crane J., UF/IFAS Extension HS402 (HS1153), 2024",
-  "url": "https://ask.ifas.ufl.edu/publication/HS402",
+  "nota": "Intervallo di pH ottimale generale per Citrus spp. applicato al limone (Clemson HGIC 1364). La scheda specifica Ask IFAS hs402 dà 5,5–6,5 (Morton 1987): candidata, non ancora verificata.",
+  "punto": "Sezione Culture, voce Site Selection",
+  "ref": "Snipes Z., Clemson Extension HGIC 1364, 2024",
+  "url": "https://hgic.clemson.edu/factsheet/in-ground-citrus-production/",
   "valore": [
-   5.5,
+   6.0,
    6.5
   ],
-  "verificato": null
+  "verificato": "2026-12-25"
  },
  "limone.profondita_cm": {
   "cit": "Citrus ... - 70% canopy 1.2-1.5",
@@ -1471,14 +1475,18 @@ const FONTI =
   "verificato": "2026-12-20"
  },
  "mais.y": {
-  "cit": "Approximate yields (per 10-foot row) – 5 to 10 pounds or roughly 10 to 20 ears.",
+  "cit": "| Corn, sweet | 6-12 in | 24-36 in | 1/2 oz seed | 7-10 lbs | 15-20 | 3-5 | 0 |",
   "lv": "calc",
-  "nota": "Punto medio resa mais dolce per fila da 10 ft = 7,5 lb (media 5-10 lb) = 3,4019 kg su 3,048 m; con interfila mais.rw = 0,6096 m (24 in, FS129) -> 3,40194 / (3,048 x 0,6096) = 1,83 kg/m2.",
-  "punto": "Sezione Harvesting Sweet Corn",
-  "ref": "Brabham B., WVU Extension, 2020",
-  "url": "https://extension.wvu.edu/lawn-gardening-pests/gardening/wv-garden-guide/growing-sweet-corn-in-west-virginia",
-  "valore": 1.83,
-  "verificato": null
+  "nota": "Resa mais dolce 7–10 lb per fila da 10 ft = 3,175–4,536 kg (punto medio 8,5 lb = 3,856 kg). Assunzione dichiarata: area per fila = 10 ft (3,048 m) × interfila mais.rw in Radice (0,61 m) = 1,859 m² (la tabella VCE indica 24–36 in) → 1,71–2,44 kg/m², punto medio 2,07 kg/m².",
+  "punto": "Table 5 (Guidelines for planting crops, approximate yield...), colonna Approx. yield per 10-ft row",
+  "range": [
+   1.71,
+   2.44
+  ],
+  "ref": "Jadrnicek S., Hessler A., Virginia Cooperative Extension Pub. 426-331 (SPES-673P)",
+  "url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
+  "valore": 2.07,
+  "verificato": "2026-12-25"
  },
  "melo.ch": {
   "cit": "most apple varieties that are not \"low-chill\" will require between 500-1000 chilling hours below 45°F",
@@ -1561,14 +1569,14 @@ const FONTI =
   "verificato": "2026-12-20"
  },
  "mirtillo.ch": {
-  "cit": "Northern Highbush blueberries are the most widely planted blueberry in the northern U.S., but generally require 800 chilling hours for proper dormancy.",
+  "cit": "Most require 750 hours of chilling below 45°F.",
   "lv": "fonte",
-  "nota": "Fabbisogno standard in ore di freddo per mirtillo gigante americano (Northern Highbush, Vaccinium corymbosum).",
-  "punto": "Sezione Blueberries – Northern Highbush",
-  "ref": "UC Master Gardeners of Sacramento County (UC ANR), Berries, s.d.",
-  "url": "https://ucanr.edu/site/uc-master-gardeners-sacramento-county/berries-fohc",
-  "valore": 800,
-  "verificato": null
+  "nota": "Fabbisogno tipico per mirtillo in generale sotto 45 °F (7,2 °C); la pagina Penn State non nomina esplicitamente highbush e non dichiara un range.",
+  "punto": "Site selection and preparation for home blueberry plantings – chilling hours",
+  "ref": "Penn State Extension, Site selection and preparation for home blueberry plantings",
+  "url": "https://extension.psu.edu/site-selection-and-preparation-for-home-blueberry-plantings",
+  "valore": 750,
+  "verificato": "2026-12-25"
  },
  "mirtillo.kc": {
   "cit": "Berries (bushes) 0.30 1.05 0.50",
@@ -1637,14 +1645,18 @@ const FONTI =
   "verificato": "2026-12-20"
  },
  "noce.ch": {
-  "cit": "Walnuts • Pedro (a somewhat “natural dwarf”): 400 • Chandler: 700",
-  "lv": "fonte",
-  "nota": "Ore di freddo (< 45 °F / 7,2 °C) per noce cultivar standard Chandler = 700 h (cultivar a basso freddo Pedro = 400 h).",
-  "punto": "Sezione Reliable Fruit Tree Varieties for Santa Cruz County, voce Walnuts (Chandler)",
-  "ref": "Cook F., News & Notes of the UCSC Farm & Garden Issue 132, UC ANR, 2012",
-  "url": "https://ucanr.edu/media/324284",
-  "valore": 700,
-  "verificato": null
+  "cit": "Walnuts are adapted to areas with adequate chilling, which is 500 to 1000 hours below 45° F.",
+  "lv": "calc",
+  "nota": "Punto medio dell'intervallo 500–1.000 ore di freddo sotto 45 °F (7,2 °C) per noce: (500 + 1.000) / 2 = 750 h.",
+  "punto": "Cultural tips for growing walnut – chilling",
+  "range": [
+   500,
+   1000
+  ],
+  "ref": "UC Statewide IPM Program, Cultural tips for growing walnut",
+  "url": "https://ipm.ucanr.edu/home-and-landscape/cultural-tips-for-growing-walnut/",
+  "valore": 750,
+  "verificato": "2026-12-25"
  },
  "noce.kc": {
   "cit": "Walnut Orchard 0.50 1.10 0.65",
@@ -2477,14 +2489,18 @@ const FONTI =
   "verificato": "2026-12-20"
  },
  "susino.ch": {
-  "cit": "Chill hours requirement for plums range from 300 to 800 hours below 45 degrees F.",
+  "cit": "Japanese plums require from 500 to 900 chilling hours; European plums require 700 to 1,000 chilling hours",
   "lv": "calc",
-  "nota": "Punto medio di 300-800 ore di freddo (< 45 °F / 7,2 °C) = (300 + 800)/2 = 550 h (susino europeo da essiccazione ~800 h, giapponese ~300-400 h).",
-  "punto": "Scheda Plum, sezione Good Varieties for Marin",
-  "ref": "UC Master Gardeners of Marin County (UC ANR), Plum, s.d.",
-  "url": "https://ucanr.edu/site/uc-marin-master-gardeners/document/plum",
-  "valore": 550,
-  "verificato": null
+  "nota": "In Radice il susino è Prunus domestica (cultivar Stanley, Ramassin: susino europeo): 700–1.000 ore di freddo sotto 45 °F (7,2 °C), punto medio (700 + 1.000) / 2 = 850 h.",
+  "punto": "Cultural tips for growing plum and prune – chilling hours",
+  "range": [
+   700,
+   1000
+  ],
+  "ref": "UC Statewide IPM Program, Cultural tips for growing plum and prune",
+  "url": "https://ipm.ucanr.edu/home-and-landscape/cultural-tips-for-growing-plum-and-prune/",
+  "valore": 850,
+  "verificato": "2026-12-25"
  },
  "susino.kc": {
   "cit": "Apricots, Peaches, Stone Fruit ... no ground cover, killing frost 0.45 0.90 0.65",
@@ -2587,14 +2603,18 @@ const FONTI =
   "verificato": "2026-12-18"
  },
  "trombetta.y": {
-  "cit": "Squash, Butternut 15.9 5.4 18.8 7",
+  "cit": "| Squash, winter | 2-4 ft | 3-10 ft | 1/10 oz seed | 10-80 lbs | 1-2 | 1 | 0 |",
   "lv": "calc",
-  "nota": "Resa media commerciabile butternut (Cucurbita moschata) 15,9 lb/pianta = 7,212 kg/pianta; con sesto trombetta FS129 36 x 72 in (0,9144 x 1,8288 m = 1,672 m2) -> 7,21211 / 1,67225 = 4,31 kg/m2 (plasticultura/goccia; ~1,36 kg/m2 a basso input da Clemson HGIC 1267).",
-  "punto": "Tabella Yield Estimates by Crop, riga Squash, Butternut, colonna AVG MKT YLD/plant (LBS.)",
-  "ref": "Sánchez E., Penn State Extension, 2025",
-  "url": "https://extension.psu.edu/crop-yield-estimates-for-vegetables",
-  "valore": 4.31,
-  "verificato": null
+  "nota": "Riga generale «Squash, winter» (non specifica Cucurbita moschata): 10–80 lb per fila da 10 ft = 4,536–36,287 kg (punto medio 45 lb = 20,412 kg). Assunzione dichiarata: area per fila = 10 ft (3,048 m) × interfila trombetta.rw in Radice (1,83 m) = 5,578 m²; intervallo molto ampio (8×) → 0,81–6,51 kg/m², punto medio 3,66 kg/m².",
+  "punto": "Table 5 (Guidelines for planting crops, approximate yield...), colonna Approx. yield per 10-ft row",
+  "range": [
+   0.81,
+   6.51
+  ],
+  "ref": "Jadrnicek S., Hessler A., Virginia Cooperative Extension Pub. 426-331 (SPES-673P)",
+  "url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
+  "valore": 3.66,
+  "verificato": "2026-12-25"
  },
  "vite.ch": {
   "cit": "most grapes will need less than 200 chill hours",

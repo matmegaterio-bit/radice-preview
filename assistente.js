@@ -1,0 +1,165 @@
+/* Radice 2.0 · Assistente (obiettivo CEO, criterio 3).
+   Piccolo assistente DENTRO l'app: risponde alle domande sul terreno attivo usando solo i dati dell'app
+   (terreno, clima, previsioni, fonti). Funziona offline, non invia nulla fuori dal dispositivo, non usa servizi esterni.
+   Ogni numero porta con sé il suo livello di affidabilità (fonte / calcolato / segnaposto) e, dove c'è, un intervallo.
+   Caricato dopo lo script principale: usa i suoi nomi globali (S, curF, forecast, risksOf, costItems, SP, FO, srcLv, ...). */
+"use strict";
+(function () {
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const E = s => esc(s);
+  const kg = x => nf(x, x < 10 ? 1 : 0) + " kg";
+  const LVT = { fonte: "da fonte", calc: "calcolato da fonte", verif: "da ricontrollare", eredit: "ereditato", ipotesi: "ipotesi", tuo: "tuo dato", seg: "segnaposto" };
+  const SOLID = new Set(["fonte", "calc", "tuo"]);
+
+  /* ---------- calcoli con intervallo ---------- */
+  function annate(F) {
+    // stessa previsione con annata sfavorevole / media / favorevole: l'intervallo viene dal clima, non da un numero inventato
+    const o = S.opt, f = k => forecast(F, Object.assign({}, o, { annata: k }));
+    return { sfav: f("sfav"), media: f("media"), fav: f("fav") };
+  }
+  function suited(F) {
+    const C = climateOf(F.terr, 0), ph = effPh(F), out = [];
+    for (const s of Object.values(SP)) {
+      const P = k => s.par[k], why = [];
+      if (P("cyc")) {
+        const ms = monthsList(P("cyc")[0], P("cyc")[1]), cold = ms.filter(m => C.tn[m - 1] < P("tmin"));
+        if (cold.length) why.push("troppo freddo in " + cold.map(m => MNL[m - 1]).join(", "));
+      } else if (P("tmin") != null && C.absMin < P("tmin")) why.push(`inverno più freddo di ${nf(P("tmin"))} °C`);
+      if (P("ch") && C.chillTot < P("ch") * .8) why.push(`poche ore di freddo (${nf(C.chillTot)} su ~${nf(P("ch"))})`);
+      const r = P("ph");
+      if (r && (ph < r[0] - .5 || ph > r[1] + .5)) why.push(`pH ${nf(ph, 1)} fuori da ${nf(r[0], 1)}–${nf(r[1], 1)}`);
+      out.push({ s, ok: !why.length, why, solid: SOLID.has(srcLv(s.id + ".tmin")) || SOLID.has(srcLv(s.id + ".ph")) });
+    }
+    return out;
+  }
+  const chip = (lv) => `<i class="lv lv-${lv}" title="${E(LVT[lv] || lv)}"></i>`;
+  const note = t => `<p class="as-n">${t}</p>`;
+
+  /* ---------- risposte ---------- */
+  const A = {};
+  A.aiuto = () => `<p>Posso rispondere, per il terreno attivo, su: <b>cosa coltivare</b>, <b>quanto raccolgo</b>, <b>acqua</b>, <b>costi</b>, <b>rischi</b>, <b>suolo e cosa migliorare</b>, <b>clima</b>, <b>di quali numeri fidarmi</b>, oppure su una coltura (es. «pomodoro», «ciliegio»).</p>`;
+  A.coltivare = F => {
+    const L = suited(F), ok = L.filter(x => x.ok), no = L.filter(x => !x.ok), T = TERR[F.terr].n;
+    const nm = a => a.map(x => x.s.n.toLowerCase()).join(", ");
+    return `<p>A <b>${E(T)}</b> reggono bene il clima e il pH del terreno <b>${ok.length}</b> colture su ${L.length}:</p><p>${E(nm(ok.filter(x => !x.s.par.yt)))}.</p><p><b>Alberi e arbusti:</b> ${E(nm(ok.filter(x => x.s.par.yt)))}.</p>`
+      + (no.length ? `<p><b>Da evitare o proteggere</b> (${no.length}):</p><ul>${no.slice(0, 8).map(x => `<li>${E(x.s.n)}: ${E(x.why.join("; "))}</li>`).join("")}</ul>` : "")
+      + note("Verifica fatta su temperatura minima, ore di freddo e pH. Le soglie di molte colture sono ancora segnaposto: vedi «Di quali numeri mi fido?».");
+  };
+  A.raccolto = F => {
+    if (!F.beds.length && !F.trees.length) return "<p>Su questo terreno non hai ancora messo aiuole o alberi: vai in <a href='#progetta' data-go='progetta'>Progetta</a> e il raccolto si calcola da solo.</p>";
+    const Y = annate(F), lo = Y.sfav.lo, hi = Y.fav.hi, c = Y.media.kg;
+    const top = Y.media.rows.slice().sort((a, b) => b.kg - a.kg).slice(0, 4);
+    return `<p>Raccolto stimato all'anno ${S.opt.year}: <b>${kg(c)}</b>, probabile tra <b>${kg(lo)}</b> e <b>${kg(hi)}</b>.</p>`
+      + `<ul>${top.map(r => `<li>${E(r.label)}: ${kg(r.kg)} (${kg(r.lo)}–${kg(r.hi)})</li>`).join("")}</ul>`
+      + note("L'intervallo unisce annata sfavorevole/favorevole e l'incertezza dei dati. Se hai messo i tuoi raccolti veri («Sperimenta») l'intervallo si restringe. Le rese per coltura sono segnaposto tranne dove la fonte è indicata sotto «Di quali numeri mi fido?».");
+  };
+  A.acqua = F => {
+    const Y = annate(F), a = Y.media;
+    if (!a.waterTot) return "<p>Con la progettazione attuale non risulta acqua da irrigare (o non hai colture irrigate).</p>";
+    const peak = a.water.indexOf(Math.max(...a.water));
+    return `<p>Acqua d'irrigazione: circa <b>${nf(a.waterTot, 1)} m³</b> all'anno, probabile tra <b>${nf(Y.fav.waterTot, 1)}</b> (annata piovosa) e <b>${nf(Y.sfav.waterTot, 1)} m³</b> (annata secca).</p><p>Il mese di punta è <b>${MNL[peak]}</b> (${nf(a.water[peak], 1)} m³).</p>`
+      + (a.manoTot > 0 ? `<p>${nf(a.manoTot, 1)} m³ vanno a mano: sono ore di lavoro in più.</p>` : "")
+      + note("Calcolo da evapotraspirazione (Hargreaves), pioggia mensile e coefficienti colturali FAO-56. Il clima dei 3 terreni è ancora da ricontrollare.");
+  };
+  A.costi = F => {
+    const R = forecast(F, S.opt), it = costItems(F, R), inv = sum(it.filter(i => i.g === "inv").map(i => i.tot)), ann = sum(it.filter(i => i.g === "ann").map(i => i.tot));
+    const seg = it.filter(i => i.lv === "seg").length;
+    return `<p>Investimento iniziale: <b>${nf(inv)} €</b>. Spese ricorrenti: <b>${nf(ann)} €</b> all'anno.</p><p>Dei ${it.length} prezzi usati, <b>${seg}</b> sono segnaposto${seg ? " " + chip("seg") : ""}.</p>`
+      + note("I costi sono ancora numeri secchi, senza intervallo e senza fonte: oggi servono per confrontare opzioni, non per un preventivo. Inserisci i tuoi prezzi in «Costi» e diventano «tuo dato».");
+  };
+  A.rischi = F => {
+    const R = forecast(F, S.opt), L = risksOf(F, R, S.opt).filter(r => r.lv !== "ok");
+    if (!L.length) return "<p>Con questa progettazione non vedo rischi rilevanti.</p>";
+    return `<p>I rischi più importanti per <b>${E(F.name)}</b>:</p><ul>${L.slice(0, 5).map(r => `<li><b>${E(r.t)}</b> (${E(r.lv)}): ${E(r.d)}</li>`).join("")}</ul>` + note(`Altri ${Math.max(0, L.length - 5)} in «Prevedi». Molti sono ipotesi, non misure.`);
+  };
+  A.suolo = F => {
+    const s = F.soil, cl = texClass(s.sand, s.silt, s.clay), L = recs(F).filter(r => r.st === "cons");
+    return `<p>Suolo di <b>${E(F.name)}</b>: ${E(TEX[cl] || cl)}, pH ${nf(s.ph, 1)}, sostanza organica ${nf(s.so, 1)}%, profondità utile ${nf(s.depth)} cm, drenaggio ${E(s.drain)} ${chip(s.lv || "seg")}.</p>`
+      + (L.length ? `<p><b>Cosa conviene fare:</b></p><ul>${L.slice(0, 5).map(r => `<li><b>${E(ACT[r.id].n)}</b>: ${E(r.why[0])}</li>`).join("")}</ul>` : "<p>Non vedo interventi urgenti.</p>")
+      + note(s.lv === "tuo" ? "Dati tuoi." : "I valori del suolo sono stimati: un'analisi vera li sostituisce e restringe l'incertezza.");
+  };
+  A.clima = F => {
+    const C = climateOf(F.terr, 0), T = TERR[F.terr].n, mt = sum(C.t) / 12, pr = sum(C.p);
+    return `<p><b>${E(T)}</b>: temperatura media ${nf(mt, 1)} °C, pioggia ${nf(pr)} mm all'anno, ore di freddo (nov–feb) ~${nf(C.chillTot)}.</p><p>Ultima gelata probabile a ${C.last >= 0 ? MNL[C.last] : "—"}, prima in ${C.first < 12 ? MNL[C.first] : "—"}.</p>`
+      + note("Il clima è calcolato da serie mensili ancora da ricontrollare " + chip("verif") + "; la minima assoluta è una stima.");
+  };
+  A.tempo = F => {
+    const R = forecast(F, S.opt);
+    return `<p>Lavoro stimato: <b>${nf(R.hours)} ore</b> all'anno; punta di ${nf(R.peak, 1)} ore/settimana. Tu ne hai ${nf(F.hoursWeek)} a disposizione.</p>` + (R.over ? `<p>In ${R.over} settimane servono più ore di quelle che hai.</p>` : "<p>Ci stai dentro tutte le settimane.</p>") + note("Le ore per coltura sono segnaposto.");
+  };
+  A.fiducia = () => {
+    const c = levelCounts(), tot = sum(Object.values(c)), ok = c.fonte + c.calc + c.tuo, F = FO(), n = Object.keys(F).length;
+    const rng = Object.entries(F).filter(([k, v]) => v.range && /\.(y|yt)$/.test(k)).map(([k]) => k.split(".")[0]);
+    return `<p>Su ${nf(tot)} numeri del catalogo, <b>${nf(ok)}</b> (${nf(ok / tot * 100)}%) hanno una fonte o un tuo dato; <b>${nf(c.seg)}</b> sono ancora segnaposto ${chip("seg")}.</p><p>Le fonti verificate sono ${nf(n)}. Rese con intervallo di fonte: ${E([...new Set(rng)].join(", ") || "nessuna")}.</p>`
+      + note("Dove vedi il pallino «segnaposto» il numero serve solo a provare l'app. Il dettaglio è in «Qualità dei dati».");
+  };
+  A.specie = (F, s) => {
+    const P = k => s.par[k], f = k => FO()[s.id + "." + k], row = (lab, v, k) => `<li>${lab}: <b>${v}</b> ${chip(srcLv(s.id + "." + k))}${f(k) && f(k).range ? ` <span class="as-n">(fonte: ${E(f(k).range.join("–"))})</span>` : ""}</li>`;
+    const L = [];
+    if (P("cyc")) L.push(`<li>In campo: <b>${E(MNL[P("cyc")[0] - 1])} – ${E(MNL[P("cyc")[1] - 1])}</b>, raccolta ${E(MNL[P("hv")[0] - 1])} – ${E(MNL[P("hv")[1] - 1])}</li>`);
+    if (P("y")) L.push(row("Resa", nf(P("y"), 2) + " kg/m²", "y"));
+    if (P("yt")) L.push(row("Resa a regime", nf(P("yt")) + " kg/pianta", "yt"));
+    if (P("ph")) L.push(row("pH ideale", nf(P("ph")[0], 1) + "–" + nf(P("ph")[1], 1), "ph"));
+    if (P("tmin") != null) L.push(row("Temperatura minima tollerata", nf(P("tmin"), 1) + " °C", "tmin"));
+    if (P("ch")) L.push(row("Ore di freddo", nf(P("ch")), "ch"));
+    const fit = suited(F).find(x => x.s.id === s.id), T = TERR[F.terr].n;
+    return `<p><b>${E(s.n)}</b> <i>${E(s.lat)}</i></p><ul>${L.join("")}</ul><p>A <b>${E(T)}</b>: ${fit.ok ? "il clima e il pH vanno bene" : "attenzione, " + E(fit.why.join("; "))}.</p>` + note("Il pallino dice quanto fidarti di ogni numero.");
+  };
+
+  function risposta(q) {
+    const F = curF(), t = norm(String(q).replace(/\bper(?:ò|ò)/gi, "ma"));
+    if (!F) return "<p>Prima aggiungi un terreno in <a href='#dove' data-go='dove'>Dove</a>: poi posso rispondere.</p>";
+    // nome coltura a parola intera, con plurale (pomodoro/pomodori); le parole corte restano esatte (così «mais» non scatta su «mai»)
+    const rxSp = n => { const w = norm(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").split(/\s+/), l = w.pop(); return new RegExp("\\b" + w.concat(l.length >= 6 ? l.slice(0, -1) + "[aeio]" : l).join("\\s+") + "\\b") };
+    const sp = Object.values(SP).filter(s => rxSp(s.n).test(t)).sort((a, b) => b.n.length - a.n.length)[0];
+    if (sp) return A.specie(F, sp);
+    const has = re => re.test(t);
+    if (has(/fid|fonte|font|verific|segnaposto|affidab|quanto.*(sicur|preciso)|intervall/)) return A.fiducia();
+    if (has(/risch|problem|gelat|malatt|pericol|animal|cinghial/)) return A.rischi(F);
+    if (has(/cost|spes|euro|prezz|invest|soldi|budget/)) return A.costi(F);
+    if (has(/acqua|irrig|piogg|innaff/)) return A.acqua(F);
+    if (has(/rend|racc|produc|produz|kg|quanto (rende|produ)/)) return A.raccolto(F);
+    if (has(/\bore\b|tempo|lavor|settiman|fatic/)) return A.tempo(F);
+    if (has(/clima|temperatur|freddo|caldo|gelo/)) return A.clima(F);
+    if (has(/terren|suol|\bph\b|argill|sabb|compost|miglior|ottimizz|concim|sassi/)) return A.suolo(F);
+    if (has(/colt|pianta|semin|metto|adatt|conviene|cosa (posso|faccio)|consigl/)) return A.coltivare(F);
+    return "<p>Non ho capito bene la domanda.</p>" + A.aiuto();
+  }
+
+  /* ---------- interfaccia ---------- */
+  const SUG = ["Cosa posso coltivare qui?", "Quanto raccolgo?", "Quanta acqua serve?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?"];
+  const CSS = `.as-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:28;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--forest);color:var(--on-forest);font:600 15px var(--f-d);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.as-p{position:fixed;z-index:31;right:0;bottom:0;left:0;max-width:520px;margin:0 0 0 auto;height:min(78vh,640px);display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
+.as-p[hidden]{display:none}.as-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--rule)}.as-h b{font:700 15px var(--f-d)}
+.as-x{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer}
+.as-log{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.as-m{max-width:92%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.4}.as-m p{margin:0 0 6px}.as-m ul{margin:0 0 6px;padding-left:18px}.as-m a{color:var(--lake)}
+.as-u{align-self:flex-end;background:var(--forest);color:var(--on-forest)}.as-b{align-self:flex-start;background:var(--sheet-2);border:1px solid var(--rule-2)}
+.as-n{color:var(--ink-2);font-size:12.5px}
+.as-s{display:flex;gap:6px;overflow-x:auto;padding:6px 14px}.as-s button{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:18px;background:var(--sheet);color:var(--ink);font-size:13px;cursor:pointer}
+.as-f{display:flex;gap:8px;padding:8px 14px 10px}.as-f input{flex:1;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);font-size:16px}.as-f button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--forest);color:var(--on-forest);font-weight:600;cursor:pointer}
+@media(min-width:700px){.as-p{right:14px;bottom:70px;border-radius:14px}}`;
+
+  function mount() {
+    const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    const fab = document.createElement("button"); fab.type = "button"; fab.className = "as-fab"; fab.id = "asFab"; fab.textContent = "Chiedi a Radice"; fab.setAttribute("aria-haspopup", "dialog");
+    const p = document.createElement("section"); p.className = "as-p"; p.id = "asPanel"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Assistente Radice");
+    p.innerHTML = `<div class="as-h"><b>Assistente</b><button type="button" class="as-x" id="asX" aria-label="Chiudi">×</button></div><div class="as-log" id="asLog" aria-live="polite"></div><div class="as-s" id="asSug"></div><form class="as-f" id="asForm"><input id="asIn" type="text" autocomplete="off" placeholder="Scrivi una domanda…" aria-label="Domanda"><button type="submit">Chiedi</button></form>`;
+    document.body.appendChild(fab); document.body.appendChild(p);
+    const log = p.querySelector("#asLog"), inp = p.querySelector("#asIn");
+    p.querySelector("#asSug").innerHTML = SUG.map(s => `<button type="button">${E(s)}</button>`).join("");
+    const add = (cls, html) => { const d = document.createElement("div"); d.className = "as-m " + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight };
+    const F0 = () => { const F = curF(); return F ? E(F.name) + " · " + E(TERR[F.terr].n) : "nessun terreno" };
+    const ask = q => { q = q.trim(); if (!q) return; add("as-u", E(q)); let r; try { r = risposta(q) } catch (e) { r = "<p>Non riesco a rispondere a questa domanda con i dati attuali.</p>" } add("as-b", r); };
+    const open = () => { p.hidden = false; fab.hidden = true; if (!log.children.length) add("as-b", `<p>Ciao! Rispondo sul terreno attivo (<b>${F0()}</b>) con i dati dell'app, anche offline. Non invio nulla fuori dal dispositivo.</p>` + A.aiuto()); inp.focus() };
+    const close = () => { p.hidden = true; fab.hidden = false; fab.focus() };
+    fab.addEventListener("click", open);
+    p.querySelector("#asX").addEventListener("click", close);
+    p.querySelector("#asForm").addEventListener("submit", ev => { ev.preventDefault(); ask(inp.value); inp.value = "" });
+    p.querySelector("#asSug").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) ask(b.textContent) });
+    p.addEventListener("click", ev => { const g = ev.target.closest("[data-go]"); if (g) { ev.preventDefault(); go(g.dataset.go); if (window.innerWidth < 700) close() } });
+    document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !p.hidden) close() });
+    window.RadiceAssistente = { chiedi: risposta };
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+})();

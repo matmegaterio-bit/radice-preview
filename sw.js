@@ -3,13 +3,14 @@
    Registrato da index.html solo su http: / https: (mai su file://). */
 "use strict";
 
-var CACHE_NAME = "radice2-v2";
+var CACHE_NAME = "radice2-v3";
 var PRECACHE_URLS = [
   "./",
   "./index.html",
   "./fonti.js",
   "./scenari.js",
   "./moduli.js",
+  "./assistente.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",
