@@ -831,6 +831,23 @@ const FONTI =
   "valore": 1.0,
   "verificato": "2026-12-20"
  },
+ "costi.kwh": {
+  "cit": "sarà di 27,97 centesimi di euro per kilowattora, tasse incluse (I trimestre 2026) | sarà di 43,43 centesimi di euro per kilowattora, tasse incluse (IV trimestre 2026)",
+  "lv": "calc",
+  "nota": "Prezzo dell'energia elettrica per una famiglia, tasse incluse, nei quattro trimestri del 2026: 0,28 €/kWh a inizio anno, circa 0,30 e 0,32 in primavera-estate, 0,43 da ottobre. Il valore centrale 0,33 €/kWh è la media dei quattro trimestri. Serve per il costo della pompa (pozzo o sorgente). È il prezzo di riferimento ARERA per il cliente tipo vulnerabile in Maggior Tutela: indica l'ordine di grandezza, la tua bolletta dipende dal contratto.",
+  "punto": "Comunicati stampa ARERA sul prezzo di riferimento dell'energia elettrica, I e IV trimestre 2026",
+  "range": [
+   0.2797,
+   0.4343
+  ],
+  "range_cit": "I trim. 2026: 27,97 c€/kWh | II trim. 2026: +8,1% (→ 30,24) | III trim. 2026: +4,6% (→ 31,63) | IV trim. 2026: 43,43 c€/kWh",
+  "range_nota": "Estremi = il trimestre 2026 più basso (I: 27,97 c€/kWh) e il più alto (IV: 43,43 c€/kWh), entrambi letti nel comunicato. II e III trimestre sono ricavati dalle variazioni percentuali dei comunicati: 27,97 × 1,081 = 30,24; 30,24 × 1,046 = 31,63. Media dei quattro: 33,32 c€/kWh.",
+  "range_url": "https://www.arera.it/comunicati-stampa/dettaglio/elettricita-maggior-tutela-373-nel-iv-trimestre-2026-per-i-clienti-vulnerabili",
+  "ref": "ARERA, comunicati stampa 30/12/2025 (I trim. 2026) e 29/09/2026 (IV trim. 2026) sul prezzo di riferimento dell'energia elettrica",
+  "url": "https://www.arera.it/comunicati-stampa/dettaglio/elettricita-maggior-tutela-27-i-trimestre-2026-clienti-vulnerabili-calo-principali-voci-bolletta",
+  "valore": 0.33,
+  "verificato": "2026-12-25"
+ },
  "costi.recinzione": {
   "cit": "Costruzione di recinzione rustica in legno di castagno, quercia o altre essenze forti, aventi il diametro dei piantoni di cm 10-12 | Con piantoni ad interassi di m 1,50 ed un'altezza da m 1,00 a m 1,10 fuori terra | m | 22,39 | Manod. lorda 10,74 (47.98%)",
   "lv": "calc",
