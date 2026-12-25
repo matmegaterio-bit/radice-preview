@@ -225,6 +225,13 @@ const FONTI =
   "lv": "calc",
   "nota": "5 lb = 2,268 kg per 10 ft di fila (3,048 m) con file a 60 in (1,524 m): 2,268/(3,048×1,524) = 0,49 kg/m².",
   "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows» e «Avg. Yield per 10 ft. of Row», riga Asparagus",
+  "range": [
+   0.42,
+   0.56
+  ],
+  "range_cit": "| Asparagus | 12-18 in | 36-48 in | 10 crowns | 3-4 lbs | 5-10 | 1 | 0 |",
+  "range_nota": "Intervallo da Virginia Cooperative Extension 426-331 (tabella 5): 3–4 lb per 10 ft = 1,361–1,814 kg su 3,048 m × 1,067 m (interfila VCE 36–48 in, punto medio 42 in) = 0,42–0,56 kg/m²; contiene il valore 0,49.",
+  "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
   "verificato": "2026-12-18"
@@ -609,6 +616,13 @@ const FONTI =
   "lv": "calc",
   "nota": "10 lb = 4,536 kg per 10 ft di fila (3,048 m) con file a 15 in (0,381 m): 4,536/(3,048×0,381) = 3,91 kg/m².",
   "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows», riga Onions, dry",
+  "range": [
+   2.73,
+   3.91
+  ],
+  "range_cit": "| Onions (bulbing) | 2-4 in | 12-18 in | 60 transplants | 7-10 lbs | 20-30 | 1 | 0 |",
+  "range_nota": "Intervallo da Virginia Cooperative Extension 426-331 (tabella 5): 7–10 lb per 10 ft = 3,175–4,536 kg su 3,048 m × 0,381 m (interfila 15 in, punto medio VCE 12–18 in) = 2,73–3,91 kg/m²; il valore 3,91 è il massimo dell'intervallo.",
+  "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
   "verificato": "2026-12-09"
@@ -1848,6 +1862,13 @@ const FONTI =
   "lv": "calc",
   "nota": "18 lb = 8,165 kg per 10 ft di fila (3,048 m) con file a 24 in (0,610 m): 8,165/(3,048×0,610) = 4,39 kg/m².",
   "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows» e «Avg. Yield per 10 ft. of Row», riga Potatoes, white",
+  "range": [
+   2.44,
+   4.88
+  ],
+  "range_cit": "| Potatoes | 10-18 in | 24-42 in | 1 lb | 10-20 lbs | 10 | 1 | 0 |",
+  "range_nota": "Intervallo da Virginia Cooperative Extension 426-331 (tabella 5): 10–20 lb per 10 ft = 4,536–9,072 kg su 3,048 m × 0,610 m (interfila 24 in, la stessa del valore; la tabella dà 24–42 in) = 2,44–4,88 kg/m²; contiene il valore 4,39.",
+  "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
   "verificato": "2026-12-18"
@@ -2731,6 +2752,13 @@ const FONTI =
   "lv": "calc",
   "nota": "30 lb = 13,608 kg su 12 ft lineari (3,6576 m) in 2 cicli; con interfila zucchina.rw = 1,219 m (48 in, FS129) -> 13,60776 / (3,6576 x 1,2192) = 3,05 kg/m2 annui (1,53 kg/m2 per singolo ciclo).",
   "punto": "Table 1. Estimated Crop Yields by Planted Linear Feet, riga Summer Squash",
+  "range": [
+   2.44,
+   9.76
+  ],
+  "range_cit": "| Squash, summer | 18-36 in | 36-60 in | 1/10 oz seed | 20-80 lbs | 1-2 | 3 | 0 |",
+  "range_nota": "Intervallo da Virginia Cooperative Extension 426-331 (tabella 5): 20–80 lb per 10 ft = 9,072–36,287 kg su 3,048 m × 1,219 m (interfila 48 in, punto medio VCE 36–60 in) = 2,44–9,76 kg/m². Molto ampio: il valore 3,05 (Clemson) sta nella parte bassa.",
+  "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
   "ref": "Snipes Z., Brown T., Clemson Extension HGIC 1267, 2026",
   "url": "https://hgic.clemson.edu/factsheet/how-much-to-grow-planning-for-year-round-garden-productivity/",
   "valore": 3.05,

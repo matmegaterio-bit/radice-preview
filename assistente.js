@@ -21,7 +21,7 @@
     const C = climateOf(F.terr, 0), ph = effPh(F), out = [];
     for (const s of Object.values(SP)) {
       const P = k => s.par[k], why = [];
-      if (P("cyc")) {
+      if (P("cyc") && !P("per")) {   // annuali; le perenni (carciofo, asparago, fragola…) passano dal gelo invernale come in climFit()
         const ms = monthsList(P("cyc")[0], P("cyc")[1]), cold = ms.filter(m => C.tn[m - 1] < P("tmin"));
         if (cold.length) why.push("troppo freddo in " + cold.map(m => MNL[m - 1]).join(", "));
       } else if (P("tmin") != null && C.absMin < P("tmin")) why.push(`inverno più freddo di ${nf(P("tmin"))} °C`);
@@ -51,7 +51,7 @@
     const top = Y.media.rows.slice().sort((a, b) => b.kg - a.kg).slice(0, 4);
     return `<p>Raccolto stimato all'anno ${S.opt.year}: <b>${kg(c)}</b>, probabile tra <b>${kg(lo)}</b> e <b>${kg(hi)}</b>.</p>`
       + `<ul>${top.map(r => `<li>${E(r.label)}: ${kg(r.kg)} (${kg(r.lo)}–${kg(r.hi)})</li>`).join("")}</ul>`
-      + note("L'intervallo unisce annata sfavorevole/favorevole e l'incertezza dei dati. Se hai messo i tuoi raccolti veri («Sperimenta») l'intervallo si restringe. Le rese per coltura sono segnaposto tranne dove la fonte è indicata sotto «Di quali numeri mi fido?».");
+      + note("L'intervallo unisce annata sfavorevole/favorevole e l'incertezza dei dati. In «Prevedi», se inserisci i tuoi raccolti veri («Sperimenta»), l'intervallo si restringe. Le rese per coltura sono segnaposto tranne dove la fonte è indicata sotto «Di quali numeri mi fido?».");
   };
   A.acqua = F => {
     const Y = annate(F), a = Y.media;
@@ -70,7 +70,7 @@
   A.rischi = F => {
     const R = forecast(F, S.opt), L = risksOf(F, R, S.opt).filter(r => r.lv !== "ok");
     if (!L.length) return "<p>Con questa progettazione non vedo rischi rilevanti.</p>";
-    return `<p>I rischi più importanti per <b>${E(F.name)}</b>:</p><ul>${L.slice(0, 5).map(r => `<li><b>${E(r.t)}</b> (${E(r.lv)}): ${E(r.d)}</li>`).join("")}</ul>` + note(`Altri ${Math.max(0, L.length - 5)} in «Prevedi». Molti sono ipotesi, non misure.`);
+    return `<p>I rischi più importanti per <b>${E(F.name)}</b>:</p><ul>${L.slice(0, 5).map(r => `<li><b>${E(r.t)}</b> (${E(r.lv)}): ${E(r.d)}</li>`).join("")}</ul>` + note((L.length > 5 ? `Altri ${L.length - 5} in «Prevedi». ` : "") + "Molti sono ipotesi, non misure.");
   };
   A.suolo = F => {
     const s = F.soil, cl = texClass(s.sand, s.silt, s.clay), L = recs(F).filter(r => r.st === "cons");
@@ -138,7 +138,8 @@
 .as-n{color:var(--ink-2);font-size:12.5px}
 .as-s{display:flex;gap:6px;overflow-x:auto;padding:6px 14px}.as-s button{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:18px;background:var(--sheet);color:var(--ink);font-size:13px;cursor:pointer}
 .as-f{display:flex;gap:8px;padding:8px 14px 10px}.as-f input{flex:1;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);font-size:16px}.as-f button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--forest);color:var(--on-forest);font-weight:600;cursor:pointer}
-@media(min-width:700px){.as-p{right:14px;bottom:70px;border-radius:14px}}`;
+@media(min-width:700px){.as-p{right:14px;bottom:70px;border-radius:14px}}
+@media print{.as-fab,.as-p{display:none!important}}`;
 
   function mount() {
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);

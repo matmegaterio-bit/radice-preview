@@ -3,7 +3,7 @@
    Registrato da index.html solo su http: / https: (mai su file://). */
 "use strict";
 
-var CACHE_NAME = "radice2-v3";
+var CACHE_NAME = "radice2-v4";
 var PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -24,7 +24,7 @@ var PRECACHE_URLS = [
 self.addEventListener("install", function (ev) {
   ev.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(PRECACHE_URLS);
+      return cache.addAll(PRECACHE_URLS.map(function (u) { return new Request(u, { cache: "reload" }); }));
     }).then(function () {
       return self.skipWaiting();
     })
@@ -78,28 +78,35 @@ self.addEventListener("fetch", function (ev) {
     return;
   }
 
-  /* Asset locali (same-origin): cache-first con aggiornamento in background */
+  /* Asset locali (same-origin): rete per prima (sempre l'ultima versione, obiettivo CEO 4);
+     se la rete manca o non risponde entro 4 s si usa la copia salvata (funziona anche offline). */
   if (url.origin === self.location.origin) {
     ev.respondWith(
-      caches.match(req).then(function (cached) {
-        var netFetch = fetch(req).then(function (res) {
+      new Promise(function (resolve) {
+        var done = false;
+        function finish(r) { if (!done) { done = true; resolve(r); } }
+        function fromCache() {
+          return caches.match(req).then(function (cached) {
+            if (cached) return cached;
+            if (req.mode === "navigate") return caches.match("./index.html");
+            return null;
+          });
+        }
+        var timer = setTimeout(function () {
+          fromCache().then(function (c) { if (c) finish(c); });
+        }, 4000);
+        fetch(req, { cache: "no-cache" }).then(function (res) {
+          clearTimeout(timer);
           if (res && res.ok && res.type === "basic") {
             var copy = res.clone();
             caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
           }
-          return res;
-        });
-
-        if (cached) {
-          netFetch.catch(function () {});
-          return cached;
-        }
-
-        return netFetch.catch(function () {
-          if (req.mode === "navigate") {
-            return caches.match("./index.html");
-          }
-          return new Response("Offline", { status: 503, statusText: "Offline" });
+          finish(res);
+        }).catch(function () {
+          clearTimeout(timer);
+          fromCache().then(function (c) {
+            finish(c || new Response("Offline", { status: 503, statusText: "Offline" }));
+          });
         });
       })
     );
