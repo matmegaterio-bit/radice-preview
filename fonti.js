@@ -2171,6 +2171,46 @@ const FONTI =
   "valore": 91,
   "verificato": "2026-12-25"
  },
+ "pesco.rsn": {
+  "cit": "Peach ... Standard: 12–15 H & W; Dwarf: 8–10 H & W ... Age at first harvest: 2–4 yr",
+  "lv": "calc",
+  "nota": "Rapporto di taglia nanizzante/standard = punto medio nano 9 ft / punto medio standard 13,5 ft = 0,67. Il «medio» di Radice è la media tra standard e nano (0,83): ipotesi, la fonte non ha una riga intermedia. Radice lo applica ad altezza, chioma e resa (la fonte dà solo la taglia, non la resa del nano). Messa a frutto 2–4 anni senza distinzione di portinnesto. Pagina non leggibile dal fetch automatico il 25/12/2026: valori già estratti alla lettera in precedenza e riconfermati dall'estratto di ricerca MSU.",
+  "punto": "Tabella «Smart Gardening: Growing Backyard Fruit Trees», riga Peach",
+  "ref": "Gregerson B. & Plotkowski D. (rev.), Smart Gardening: Growing Backyard Fruit Trees, MSU Extension, 30/04/2024",
+  "url": "https://www.canr.msu.edu/resources/considerations_for_growing_backyard_tree_fruit",
+  "valore": 0.67,
+  "verificato": "2026-12-25"
+ },
+ "susino.rsn": {
+  "cit": "Plum ... Standard: 18–20 H & W; Dwarf: 8–10 H & W ... Age at first harvest: 3–6 yr",
+  "lv": "calc",
+  "nota": "Rapporto di taglia nanizzante/standard = 9 ft / 19 ft = 0,47; il «medio» è la media (0,74), ipotesi. Applicato ad altezza, chioma e resa. Messa a frutto 3–6 anni senza distinzione di portinnesto. Pagina non leggibile dal fetch automatico il 25/12/2026: valori già estratti alla lettera in precedenza e riconfermati dall'estratto di ricerca MSU.",
+  "punto": "Tabella «Smart Gardening: Growing Backyard Fruit Trees», riga Plum",
+  "ref": "Gregerson B. & Plotkowski D. (rev.), Smart Gardening: Growing Backyard Fruit Trees, MSU Extension, 30/04/2024",
+  "url": "https://www.canr.msu.edu/resources/considerations_for_growing_backyard_tree_fruit",
+  "valore": 0.47,
+  "verificato": "2026-12-25"
+ },
+ "ciliegio.rsn": {
+  "cit": "Sweet cherry ... Standard: 18 to 25 H & W; Dwarf: 10–14 H & W ... Age at first harvest: Standard 6–8 yr, Dwarf 2–3 yr",
+  "lv": "calc",
+  "nota": "Rapporto di taglia nanizzante/standard = 12 ft / 21,5 ft = 0,56; il «medio» è la media (0,78), ipotesi. Applicato ad altezza, chioma e resa. La fonte dà anche la messa a frutto: standard 6–8 anni, nano 2–3 anni; Radice usa ancora ±1 anno attorno a 4 (segnaposto `bear`), da allineare. Pagina non leggibile dal fetch automatico il 25/12/2026: valori già estratti alla lettera in precedenza e riconfermati dall'estratto di ricerca MSU.",
+  "punto": "Tabella «Smart Gardening: Growing Backyard Fruit Trees», riga Sweet cherry",
+  "ref": "Gregerson B. & Plotkowski D. (rev.), Smart Gardening: Growing Backyard Fruit Trees, MSU Extension, 30/04/2024",
+  "url": "https://www.canr.msu.edu/resources/considerations_for_growing_backyard_tree_fruit",
+  "valore": 0.56,
+  "verificato": "2026-12-25"
+ },
+ "albicocco.rsn": {
+  "cit": "Apricot ... Standard: 15–25 H, 20 W; Dwarf: 8–10 H & W ... Age at first harvest: 2–5 yr",
+  "lv": "calc",
+  "nota": "Rapporto di taglia nanizzante/standard sull'altezza = 9 ft / 20 ft = 0,45 (la fonte dà un'altezza standard molto ampia, 15–25 ft: la stima è la meno precisa delle quattro); il «medio» è la media (0,73), ipotesi. Applicato ad altezza, chioma e resa. Messa a frutto 2–5 anni senza distinzione di portinnesto. Pagina non leggibile dal fetch automatico il 25/12/2026: valori già estratti alla lettera in precedenza e riconfermati dall'estratto di ricerca MSU.",
+  "punto": "Tabella «Smart Gardening: Growing Backyard Fruit Trees», riga Apricot",
+  "ref": "Gregerson B. & Plotkowski D. (rev.), Smart Gardening: Growing Backyard Fruit Trees, MSU Extension, 30/04/2024",
+  "url": "https://www.canr.msu.edu/resources/considerations_for_growing_backyard_tree_fruit",
+  "valore": 0.45,
+  "verificato": "2026-12-25"
+ },
  "pioggia.cisterna_soglia_litri": {
   "cit": "A cistern is a storage tank that has more than 100-gallon storage capacity.",
   "lv": "calc",
