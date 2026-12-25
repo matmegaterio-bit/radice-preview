@@ -53,7 +53,7 @@ window.RADICE_MODULI = (function () {
   function getFAMS() {
     return typeof FAMS !== "undefined" && Array.isArray(FAMS)
       ? FAMS
-      : ["Solanaceae", "Fabaceae", "Brassicaceae", "Apiaceae", "Amaryllidaceae", "Asteraceae", "Cucurbitaceae", "Poaceae", "Lamiaceae", "Rosaceae"];
+      : ["Solanaceae", "Fabaceae", "Brassicaceae", "Apiaceae", "Amaryllidaceae", "Asteraceae", "Cucurbitaceae", "Poaceae", "Lamiaceae", "Rosaceae", "Amaranthaceae", "Asparagaceae", "Polygonaceae", "Iridaceae"];
   }
 
   /* ---------- accesso rigoroso alle sole voci verificate di FONTI ---------- */

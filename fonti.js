@@ -234,6 +234,7 @@ const FONTI =
   "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
+  "valore": 0.49,
   "verificato": "2026-12-18"
  },
  "carciofo.kc": {
@@ -382,6 +383,7 @@ const FONTI =
   "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows» e «Avg. Yield per 10 ft. of Row», riga Carrots",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
+  "valore": 3.91,
   "verificato": "2026-12-18"
  },
  "cavolo.kc": {
@@ -557,6 +559,23 @@ const FONTI =
   "valore": -26,
   "verificato": null
  },
+ "ciliegio.yt": {
+  "cit": "Approximate Yield Per Plant ... Cherry - sweet 25 75 qt. 5-7 20-30",
+  "lv": "calc",
+  "nota": "Resa per albero a piena produzione del ciliegio dolce: 75 quarti × 1,5–1,75 lb/quarto (UGA C780, ciliegie) = 112,5–131 lb = 51–60 kg, punto medio 55 kg. La fonte non distingue il portinnesto: Radice continua a scalare con il fattore di taglia (medio ×0,75, nanizzante ×0,5), ipotesi non della fonte. Dato di un orto domestico in Virginia (alberi a 7,5 m); l'intervallo copre solo la conversione quarti→kg, non sito e annata (pioggia in maturazione e uccelli possono ridurre molto la resa).",
+  "punto": "VT 426-841, Table 1 «Approximate Yield Per Plant» (riga Cherry - sweet: 75 qt.); UGA C780, Table 2 (Cherries, quart 1 1/2 to 1 3/4 lb net)",
+  "range": [
+   51,
+   60
+  ],
+  "range_cit": "Cherries | quart | 1 1/2 to 1 3/4 (Net Weight, lb)",
+  "range_nota": "Incertezza della sola conversione: 75 qt × 1,5 lb = 51,0 kg; 75 qt × 1,75 lb = 59,5 kg (1 lb = 0,4536 kg).",
+  "range_url": "https://fieldreport.caes.uga.edu/publications/C780/weights-and-processed-yields-of-fruits-and-vegetables/",
+  "ref": "Rongcai Yuan, Tree Fruit in the Home Garden, Virginia Cooperative Extension 426-841 (SPES-259P), rev. novembre 2025",
+  "url": "https://www.pubs.ext.vt.edu/426/426-841/426-841.html",
+  "valore": 55,
+  "verificato": "2026-12-25"
+ },
  "cipolla.kc": {
   "cit": "Onions - dry 1.05 0.75 0.4",
   "lv": "fonte",
@@ -625,6 +644,7 @@ const FONTI =
   "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
+  "valore": 3.91,
   "verificato": "2026-12-09"
  },
  "clima.albedo_prato_rif": {
@@ -1005,6 +1025,7 @@ const FONTI =
   "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows» e «Avg. Yield per 10 ft. of Row», riga Beans, snap (bush)",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
+  "valore": 1.46,
   "verificato": "2026-12-18"
  },
  "fragola.kc": {
@@ -1562,6 +1583,23 @@ const FONTI =
   "valore": -34,
   "verificato": null
  },
+ "melo.yt": {
+  "cit": "Approximate Yield Per Plant ... Apple - standard 8 bushels 6-10 | Apple - semidwarf 4 bushels 4-6 | Apple - dwarf 2 bushels 2-3",
+  "lv": "calc",
+  "nota": "Resa per albero a piena produzione del melo STANDARD (portinnesto vigoroso): 8 bushel × 42–48 lb/bushel (UGA C780, mele) = 336–384 lb = 152–174 kg, punto medio 163 kg. Radice scala poi la resa per portinnesto con 0,5 (medio = semidwarf, 4 bu) e 0,25 (nanizzante = dwarf, 2 bu), rapporti letti nella stessa tabella. Il dato è di un orto domestico in Virginia, alberi a 9 m (standard) e non potati intensivamente: in un frutteto o in un anno scarso la resa reale può essere anche molto più bassa; l'intervallo riportato misura solo l'incertezza di conversione bushel→kg, non quella di sito e di annata.",
+  "punto": "VT 426-841, Table 1 «Approximate Yield Per Plant» (righe Apple standard/semidwarf/dwarf); UGA C780, Table 2 (Apples, bushel 42–48 lb net)",
+  "range": [
+   152,
+   174
+  ],
+  "range_cit": "Apples | bushel (bu) | 42 to 48 (Net Weight, lb)",
+  "range_nota": "Incertezza della sola conversione: 8 bu × 42 lb = 152,4 kg; 8 bu × 48 lb = 174,2 kg (1 lb = 0,4536 kg).",
+  "range_url": "https://fieldreport.caes.uga.edu/publications/C780/weights-and-processed-yields-of-fruits-and-vegetables/",
+  "ref": "Rongcai Yuan, Tree Fruit in the Home Garden, Virginia Cooperative Extension 426-841 (SPES-259P), rev. novembre 2025",
+  "url": "https://www.pubs.ext.vt.edu/426/426-841/426-841.html",
+  "valore": 163,
+  "verificato": "2026-12-25"
+ },
  "mirtillo.D": {
   "cit": "Highbush blueberry ... Dimensions: Height: 6 ft. 0 in. - 12 ft. 0 in. Width: 6 ft. 0 in. - 10 ft. 0 in.",
   "lv": "calc",
@@ -1871,6 +1909,7 @@ const FONTI =
   "range_url": "https://pubs.ext.vt.edu/426/426-331/426-331.html",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
+  "valore": 4.39,
   "verificato": "2026-12-18"
  },
  "peperone.kc": {
@@ -1934,6 +1973,7 @@ const FONTI =
   "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows» e «Avg. Yield per 10 ft. of Row», riga Peppers",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
+  "valore": 4.69,
   "verificato": "2026-12-18"
  },
  "pero.ch": {
@@ -1992,6 +2032,23 @@ const FONTI =
   "valore": -32,
   "verificato": null
  },
+ "pero.yt": {
+  "cit": "Approximate Yield Per Plant ... Pear - standard 3 bushels 5-8 | Pear - dwarf 1/2 bushel 3-4",
+  "lv": "calc",
+  "nota": "Resa per albero a piena produzione del pero STANDARD: 3 bushel × 48–50 lb/bushel (UGA C780, pere) = 144–150 lb = 65–68 kg, punto medio 67 kg. Per il nanizzante la fonte dà 1/2 bushel (≈ 11 kg, cioè ×0,17); Radice usa ×0,25 per il nanizzante e ×0,5 per il medio (stessi fattori del melo): il medio non ha una riga nella fonte ed è un'ipotesi. Stessi limiti del melo: orto domestico in Virginia, l'intervallo copre solo la conversione bushel→kg, non sito e annata.",
+  "punto": "VT 426-841, Table 1 «Approximate Yield Per Plant» (righe Pear standard/dwarf); UGA C780, Table 2 (Pears, bushel 48–50 lb net)",
+  "range": [
+   65,
+   68
+  ],
+  "range_cit": "Pears | bushel | 48 to 50 (Net Weight, lb)",
+  "range_nota": "Incertezza della sola conversione: 3 bu × 48 lb = 65,3 kg; 3 bu × 50 lb = 68,0 kg (1 lb = 0,4536 kg).",
+  "range_url": "https://fieldreport.caes.uga.edu/publications/C780/weights-and-processed-yields-of-fruits-and-vegetables/",
+  "ref": "Rongcai Yuan, Tree Fruit in the Home Garden, Virginia Cooperative Extension 426-841 (SPES-259P), rev. novembre 2025",
+  "url": "https://www.pubs.ext.vt.edu/426/426-841/426-841.html",
+  "valore": 67,
+  "verificato": "2026-12-25"
+ },
  "pesco.ch": {
   "cit": "Peaches and nectarines are best adapted to areas with 600 chilling hours for low-chill varieties to 900 for higher chilling varieties.",
   "lv": "calc",
@@ -2047,6 +2104,23 @@ const FONTI =
   "url": "https://www.canr.msu.edu/news/cold-weather-is-coming-but-is-it-too-cold-for-fruit-likely-not",
   "valore": -25,
   "verificato": null
+ },
+ "pesco.yt": {
+  "cit": "Approximate Yield Per Plant ... Peach 20 4 3-4 15-20",
+  "lv": "calc",
+  "nota": "Resa per albero a piena produzione del pesco: 4 bushel × 48–52 lb/bushel (UGA C780, pesche) = 192–208 lb = 87–94 kg, punto medio 91 kg. La fonte non distingue il portinnesto: Radice continua a scalare la resa col fattore di taglia (medio ×0,75, nanizzante ×0,5), ipotesi non della fonte. Dato di un orto domestico in Virginia (alberi a 6 m); l'intervallo copre solo la conversione bushel→kg, non sito, potatura e annata (le gelate di fioritura possono azzerare la resa).",
+  "punto": "VT 426-841, Table 1 «Approximate Yield Per Plant» (riga Peach: 4 bushels); UGA C780, Table 2 (Peaches, bushel 48 to 52 lb net)",
+  "range": [
+   87,
+   94
+  ],
+  "range_cit": "Peaches | bushel | 48 to 52 (Net Weight, lb)",
+  "range_nota": "Incertezza della sola conversione: 4 bu × 48 lb = 87,1 kg; 4 bu × 52 lb = 94,3 kg (1 lb = 0,4536 kg).",
+  "range_url": "https://fieldreport.caes.uga.edu/publications/C780/weights-and-processed-yields-of-fruits-and-vegetables/",
+  "ref": "Rongcai Yuan, Tree Fruit in the Home Garden, Virginia Cooperative Extension 426-841 (SPES-259P), rev. novembre 2025",
+  "url": "https://www.pubs.ext.vt.edu/426/426-841/426-841.html",
+  "valore": 91,
+  "verificato": "2026-12-25"
  },
  "pioggia.cisterna_soglia_litri": {
   "cit": "A cistern is a storage tank that has more than 100-gallon storage capacity.",
@@ -2143,6 +2217,7 @@ const FONTI =
   "punto": "Vegetable Planting Guide, colonne «Spacing (in.) In Row / Btwn. Rows» e «Avg. Yield per 10 ft. of Row», riga Tomatoes",
   "ref": "Peter Nitzsche, Steve Reiners, Planning a Vegetable Garden, Rutgers NJAES Cooperative Extension Fact Sheet FS129, 2020",
   "url": "https://njaes.rutgers.edu/FS129",
+  "valore": 8.14,
   "verificato": "2026-12-18"
  },
  "ribes.D": {
@@ -2568,6 +2643,23 @@ const FONTI =
   "url": "https://www.canr.msu.edu/news/cold-weather-is-coming-but-is-it-too-cold-for-fruit-likely-not",
   "valore": -26,
   "verificato": null
+ },
+ "susino.yt": {
+  "cit": "Approximate Yield Per Plant ... Plum 20 2 4-5 15-20",
+  "lv": "calc",
+  "nota": "Resa per albero a piena produzione del susino: 2 bushel × 50–56 lb/bushel (UGA C780, prugne) = 100–112 lb = 45–51 kg, punto medio 48 kg. La fonte non distingue il portinnesto: Radice continua a scalare con il fattore di taglia (medio ×0,75, nanizzante ×0,5), ipotesi non della fonte. Dato di un orto domestico in Virginia (alberi a 6 m); l'intervallo copre solo la conversione bushel→kg, non sito e annata.",
+  "punto": "VT 426-841, Table 1 «Approximate Yield Per Plant» (riga Plum: 2 bushels); UGA C780, Table 2 (Plums, bushel 50 to 56 lb net)",
+  "range": [
+   45,
+   51
+  ],
+  "range_cit": "Plums | bushel | 50 to 56 (Net Weight, lb)",
+  "range_nota": "Incertezza della sola conversione: 2 bu × 50 lb = 45,4 kg; 2 bu × 56 lb = 50,8 kg (1 lb = 0,4536 kg).",
+  "range_url": "https://fieldreport.caes.uga.edu/publications/C780/weights-and-processed-yields-of-fruits-and-vegetables/",
+  "ref": "Rongcai Yuan, Tree Fruit in the Home Garden, Virginia Cooperative Extension 426-841 (SPES-259P), rev. novembre 2025",
+  "url": "https://www.pubs.ext.vt.edu/426/426-841/426-841.html",
+  "valore": 48,
+  "verificato": "2026-12-25"
  },
  "trombetta.kc": {
   "cit": "Tabella 12, Pumpkin, Winter Squash: Kc mid 1.0",
