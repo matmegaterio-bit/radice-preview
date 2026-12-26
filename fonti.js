@@ -413,7 +413,7 @@ const FONTI =
  "castagno.ph": {
   "cit": "The trees grow best in well-draining, acid loam soils and require a pH between 4.5 and 6.5.",
   "lv": "fonte",
-  "nota": "pH richiesto dal castagno secondo la scheda Penn State (PlantVillage). La pagina parla di «Chestnut (Castanea spp.)» e include il castagno europeo, senza nominare C. sativa: il valore è quindi per il genere. Una pagina Michigan State (castagni non europei) dà 5,5–6,5 ma non si è potuta aprire (testo vuoto): non usata. Il valore precedente (4,5–6) era un segnaposto.",
+  "nota": "pH richiesto dal castagno secondo la scheda Penn State (PlantVillage). La pagina parla di «Chestnut (Castanea spp.)» e include il castagno europeo, senza nominare C. sativa: il valore è quindi per il genere. Una pagina Michigan State (castagni non europei) dà 5,5–6,5 ma non si è potuta aprire (testo vuoto): non usata. Il valore precedente (4,5–6) era un segnaposto. La frase citata dice «The trees» e non ripete la parola «chestnut»: la coltura si ricava dal titolo della pagina (verificato da un revisore indipendente il 27/12/2026, «con riserva» accettata: valore per il genere, limite basso 4,5 estremo ma è quello della fonte).",
   "punto": "Sezione «Propagation», voce «Basic requirements»; titolo pagina «Chestnut | Diseases and Pests, Description, Uses, Propagation»; autore e anno non indicati sulla pagina",
   "ref": "Penn State University, PlantVillage, Chestnut | Diseases and Pests, Description, Uses, Propagation, pagina web (anno non indicato)",
   "url": "https://plantvillage.psu.edu/topics/chestnut/infos",
@@ -421,7 +421,7 @@ const FONTI =
    4.5,
    6.5
   ],
-  "verificato": null
+  "verificato": "2026-12-27"
  },
  "cavolo.kc": {
   "cit": "Cabbage 1.05 0.95 0.4",
@@ -1955,7 +1955,7 @@ const FONTI =
    6.0,
    7.0
   ],
-  "verificato": null
+  "verificato": "2026-12-27"
  },
  "noce.D": {
   "cit": "English Walnut is a broadleaf deciduous tree that usually grows 40 to 60 feet tall and equally as wide",
