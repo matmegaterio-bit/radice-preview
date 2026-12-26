@@ -37,7 +37,7 @@
 
   /* ---------- risposte ---------- */
   const A = {};
-  A.aiuto = () => `<p>Posso rispondere, per il terreno attivo, su: <b>cosa coltivare</b>, <b>come ottimizzare tutto</b>, <b>quanto raccolgo</b>, <b>acqua</b>, <b>costi</b>, <b>rischi</b>, <b>suolo e cosa migliorare</b>, <b>clima</b>, <b>di quali numeri fidarmi</b>, oppure su una coltura (es. «pomodoro», «ciliegio»).</p>`;
+  A.aiuto = () => `<p>Posso rispondere, per il terreno attivo, su: <b>cosa coltivare</b>, <b>cosa fare questo mese</b>, <b>come ottimizzare tutto</b>, <b>quanto raccolgo</b>, <b>acqua</b>, <b>costi</b>, <b>rischi</b>, <b>suolo e cosa migliorare</b>, <b>clima</b>, <b>di quali numeri fidarmi</b>, oppure su una coltura (es. «pomodoro», «ciliegio»).</p>`;
   A.coltivare = F => {
     const L = suited(F), ok = L.filter(x => x.ok), no = L.filter(x => !x.ok), T = TERR[F.terr].n;
     const nm = a => a.map(x => x.s.n.toLowerCase()).join(", ");
@@ -91,11 +91,28 @@
       ? ` (tra <b>${nf(pr * scS.rainFactor)}</b> mm in anno secco e <b>${nf(pr * scU.rainFactor)}</b> mm in anno umido${scS.dTFromSource ? `; anno secco +${nf(scS.dT, 1)} °C` : ""})`
       : "";
     return `<p><b>${E(T)}</b>: temperatura media ${nf(mt, 1)} °C, pioggia ${nf(pr)} mm all'anno${scTxt}, ore di freddo (nov–feb) ~${nf(C.chillTot)}.</p><p>Ultima gelata probabile a ${C.last >= 0 ? MNL[C.last] : "—"}, prima in ${C.first < 12 ? MNL[C.first] : "—"}.</p>`
+      + (CLIM[F.terr] && CLIM[F.terr].corr ? (q => `<p>Le temperature sono corrette per la quota del terreno (${nf(q.z)} m): ${nf(q.dT, 1)} °C rispetto alla stazione di riferimento, probabile tra ${nf(q.lo, 1)} e ${nf(q.hi, 1)} °C ${chip("calc")}. Se il tuo terreno è a un'altezza diversa, il valore cambia.</p>`)(CLIM[F.terr].corr) : "")
       + note("Le serie mensili sono da ricontrollare " + chip("verif") + "; gli scostamenti secco/umido vengono da ARPA/ARPAL " + chip("calc") + "; la minima assoluta è una stima.");
   };
   A.tempo = F => {
     const R = forecast(F, S.opt);
-    return `<p>Lavoro stimato: <b>${nf(R.hours)} ore</b> all'anno; punta di ${nf(R.peak, 1)} ore/settimana. Tu ne hai ${nf(F.hoursWeek)} a disposizione.</p>` + (R.over ? `<p>In ${R.over} settimane servono più ore di quelle che hai.</p>` : "<p>Ci stai dentro tutte le settimane.</p>") + note("Le ore per coltura sono segnaposto.");
+    return `<p>Lavoro stimato: <b>${nf(R.hours)} ore</b> all'anno, probabile tra <b>${nf(R.hours * .75)}</b> e <b>${nf(R.hours * 1.25)}</b> ${chip("ipotesi")}; punta di ${nf(R.peak, 1)} ore/settimana. Tu ne hai ${nf(F.hoursWeek)} a disposizione.</p>` + (R.over ? `<p>In ${R.over} settimane servono più ore di quelle che hai.</p>` : "<p>Ci stai dentro tutte le settimane.</p>") + note("Le ore per coltura sono segnaposto: la fascia ±25% è un'ipotesi, non una misura.");
+  };
+  A.mese = F => {
+    if (!F.beds.length && !F.trees.length) return A.raccolto(F);
+    const Y = annate(F), R = Y.media, m = new Date().getMonth() + 1, mn = MNL[m - 1], C = R.C;
+    const nm = a => [...new Set(a.map(r => r.label))].join(", ");
+    const bed = R.rows.filter(r => r.k === "bed" && r.cyc && !r.per);
+    const semina = bed.filter(r => r.cyc[0] === m), campo = bed.filter(r => r.cyc[0] !== m && inM(r.cyc, m)), racc = R.rows.filter(r => r.kg > 0 && r.hv && inM(r.hv, m));
+    const w = R.water[m - 1], wLo = Math.min(Y.fav.water[m - 1], w), wHi = Math.max(Y.sfav.water[m - 1], w), fr = C.frost[m - 1];
+    const L = [];
+    if (semina.length) L.push(`<li><b>Seminare o trapiantare:</b> ${E(nm(semina))}.</li>`);
+    if (racc.length) L.push(`<li><b>Raccogliere:</b> ${E(nm(racc))}.</li>`);
+    if (campo.length) L.push(`<li><b>Già in campo (da seguire):</b> ${E(nm(campo))}.</li>`);
+    if (w > 0.005) L.push(`<li><b>Acqua da dare:</b> circa ${nf(w, 1)} m³, tra ${nf(wLo, 1)} e ${nf(wHi, 1)} m³ a seconda dell'annata.</li>`);
+    if (fr >= .1) L.push(`<li><b>Gelo:</b> a ${E(TERR[F.terr].n)} circa il ${nf(fr * 100)}% delle notti di ${E(mn)} va sotto zero (stima): proteggi le colture sensibili.</li>`);
+    return `<p>A <b>${E(mn)}</b> su <b>${E(F.name)}</b>:</p>` + (L.length ? `<ul>${L.join("")}</ul>` : "<p>Con il progetto attuale non c'è nulla di particolare da fare questo mese.</p>")
+      + note("Mesi di semina e raccolta dalle schede delle colture, acqua dalla previsione di «Prevedi»: tanti di questi numeri sono ancora segnaposto " + chip("seg") + ". Alberi: la potatura e i trattamenti non sono ancora calcolati.");
   };
   const fmtR = r => r.map(x => nf(x, Math.abs(x) < 10 && x % 1 ? (Math.round(Math.abs(x) * 100) % 10 ? 2 : 1) : 0)).join("–");
   A.fiducia = () => {
@@ -151,6 +168,7 @@
     if (has(/cost|spes|euro|prezz|invest|soldi|budget/)) return A.costi(F);
     if (has(/acqua|irrig|piogg|innaff/)) return A.acqua(F);
     if (has(/rend|racc|produc|produz|kg|quanto (rende|produ)/)) return A.raccolto(F);
+    if (has(/questo mese|mese corrente|adesso|in questo periodo|da fare|stagione|quando (semin|pian|met)/)) return A.mese(F);
     if (has(/\bore\b|tempo|lavor|settiman|fatic/)) return A.tempo(F);
     if (has(/clima|temperatur|freddo|caldo|gelo/)) return A.clima(F);
     if (has(/terren|suol|\bph\b|argill|sabb|compost|miglior|concim|sassi/)) return A.suolo(F);
@@ -159,7 +177,7 @@
   }
 
   /* ---------- interfaccia ---------- */
-  const SUG = ["Come ottimizzare tutto?", "Cosa posso coltivare qui?", "Quanto raccolgo?", "Quanta acqua serve?", "Quanto costa?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?"];
+  const SUG = ["Come ottimizzare tutto?", "Cosa posso coltivare qui?", "Cosa faccio questo mese?", "Quanto raccolgo?", "Quanta acqua serve?", "Quanto costa?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?"];
   const CSS = `.as-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:28;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--forest);color:var(--on-forest);font:600 15px var(--f-d);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .as-p{position:fixed;z-index:31;right:0;bottom:0;left:0;max-width:520px;margin:0 0 0 auto;height:min(78vh,640px);display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
 .as-p[hidden]{display:none}.as-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--rule)}.as-h b{font:700 15px var(--f-d)}
