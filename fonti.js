@@ -1062,6 +1062,33 @@ const FONTI =
   "valore": 3,
   "verificato": "2026-12-25"
  },
+ "fico.ph": {
+  "cit": "Figs tolerate soil with a pH ranging from 5.5 to 8.0.",
+  "lv": "fonte",
+  "nota": "Fascia di pH tollerata dal fico (5,5–8,0). Il «pH preferito 6,0–6,5» della stessa pagina serve solo come obiettivo di calcitazione su suoli acidi e non è usato.",
+  "punto": "Sezione Growing Figs, paragrafo sul suolo",
+  "ref": "Alabama Cooperative Extension System (ACES), Fig Production Guide, rev. giugno 2023",
+  "url": "https://www.aces.edu/blog/topics/crop-production/fig-production-guide/",
+  "valore": [
+   5.5,
+   8.0
+  ],
+  "verificato": "2026-12-26"
+ },
+ "fico.tmin": {
+  "cit": "mature fig trees are fully cold hardy to 15 or 20 degrees F.",
+  "lv": "calc",
+  "nota": "Alberi maturi dormienti senza danni a 15–20 °F = da −9,4 a −6,7 °C; Radice usa il valore prudente −9,4 °C (15 °F). Gli alberi giovani sono più sensibili.",
+  "punto": "Sezione Growing Figs e Overwintering Figs",
+  "range": [
+   -9.4,
+   -6.7
+  ],
+  "ref": "Alabama Cooperative Extension System (ACES), Fig Production Guide, rev. giugno 2023",
+  "url": "https://www.aces.edu/blog/topics/crop-production/fig-production-guide/",
+  "valore": -9.4,
+  "verificato": "2026-12-26"
+ },
  "fagiolo.kc": {
   "cit": "Beans, green 0.5 1.05 0.90 0.4",
   "lv": "fonte",

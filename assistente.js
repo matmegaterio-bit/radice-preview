@@ -37,7 +37,7 @@
 
   /* ---------- risposte ---------- */
   const A = {};
-  A.aiuto = () => `<p>Posso rispondere, per il terreno attivo, su: <b>cosa coltivare</b>, <b>quanto raccolgo</b>, <b>acqua</b>, <b>costi</b>, <b>rischi</b>, <b>suolo e cosa migliorare</b>, <b>clima</b>, <b>di quali numeri fidarmi</b>, oppure su una coltura (es. «pomodoro», «ciliegio»).</p>`;
+  A.aiuto = () => `<p>Posso rispondere, per il terreno attivo, su: <b>cosa coltivare</b>, <b>come ottimizzare tutto</b>, <b>quanto raccolgo</b>, <b>acqua</b>, <b>costi</b>, <b>rischi</b>, <b>suolo e cosa migliorare</b>, <b>clima</b>, <b>di quali numeri fidarmi</b>, oppure su una coltura (es. «pomodoro», «ciliegio»).</p>`;
   A.coltivare = F => {
     const L = suited(F), ok = L.filter(x => x.ok), no = L.filter(x => !x.ok), T = TERR[F.terr].n;
     const nm = a => a.map(x => x.s.n.toLowerCase()).join(", ");
@@ -105,13 +105,32 @@
     return `<p>Su ${nf(tot)} numeri del catalogo, <b>${nf(ok)}</b> (${nf(ok / tot * 100)}%) hanno una fonte o un tuo dato; <b>${nf(c.seg)}</b> sono ancora segnaposto ${chip("seg")}.</p><p>Le fonti verificate sono ${nf(n)}. Rese con intervallo di fonte (${rng.length}): ${E(rng.join(", ") || "nessuna")}.${cst.length ? ` Costi da fonte (${cst.length}): ${E(cst.join(", "))}.` : ""}</p>`
       + note("Dove vedi il pallino «segnaposto» il numero serve solo a provare l'app. Il dettaglio è in «Qualità dei dati».");
   };
+  A.ottimizza = F => {
+    const R = forecast(F, S.opt), pts = [];
+    if (F.soil.lv !== "tuo") pts.push(`<b>Suolo:</b> fai un'analisi reale e inseriscila in <a href="#terreno" data-go="terreno">Terreno</a> (oggi il suolo è stimato).`);
+    recs(F).filter(r => r.st === "cons").slice(0, 2).forEach(r => pts.push(`<b>Suolo (${E(ACT[r.id].n)}):</b> ${E(r.why[0])}`));
+    if (R.manoTot > 0) pts.push(`<b>Acqua:</b> ${nf(R.manoTot, 1)} m³ sono dati a mano; passare a goccia (efficienza 90% FAO) taglia acqua e ore di lavoro.`);
+    const noMulch = F.beds.filter(b => !b.mulch || b.mulch === "none").length;
+    if (noMulch > 0) pts.push(`<b>Acqua e suolo:</b> ${noMulch} aiuol${noMulch === 1 ? "a" : "e"} senza pacciamatura (coprire riduce evaporazione ed erbe).`);
+    if (!F.structs.some(st => st.type === "cisterna") && R.waterTot > 0) pts.push(`<b>Acqua piovana:</b> valuta una cisterna in <a href="#progetta" data-go="progetta">Progetta</a> (calcolo in Prevedi).`);
+    projectChecks(F).filter(c => c.lv === "alto" || c.lv === "medio").slice(0, 3).forEach(c => pts.push(`<b>Colture:</b> ${E(c.t)}.`));
+    if (!F.structs.some(st => st.type === "compost") && (F.beds.length || F.trees.length)) pts.push(`<b>Scarti:</b> aggiungi una compostiera per chiudere il ciclo degli scarti (calcolo C:N in <a href="#prevedi" data-go="prevedi">Prevedi</a>).`);
+    if (R.over > 0) pts.push(`<b>Tempo:</b> in ${R.over} settimane superi le tue ${nf(F.hoursWeek)} h/settimana (picco ${nf(R.peak, 1)} h).`);
+    if (!pts.length) return `<p>Il progetto di <b>${E(F.name)}</b> non ha criticità urgenti sui controlli automatici.</p>` + note("Inserisci i tuoi prezzi reali in <a href='#costi' data-go='costi'>Costi</a> e i tuoi raccolti in <a href='#prevedi' data-go='prevedi'>Prevedi → Sperimenta</a> per restringere gli intervalli.");
+    return `<p>Azioni concrete per ottimizzare <b>${E(F.name)}</b> (suolo, acqua, colture, scarti, tempo):</p><ul>${pts.slice(0, 6).map(x => `<li>${x}</li>`).join("")}</ul>`
+      + note("Basato sui dati attuali del terreno e del progetto. Verifica sempre i pallini «segnaposto» prima di decidere.");
+  };
   A.specie = (F, s) => {
     const P = k => s.par[k], f = k => FO()[s.id + "." + k], row = (lab, v, k) => `<li>${lab}: <b>${v}</b> ${chip(srcLv(s.id + "." + k))}${f(k) && f(k).range ? ` <span class="as-n">(fonte: ${E(fmtR(f(k).range))})</span>` : ""}</li>`;
     const L = [];
     if (P("cyc")) L.push(`<li>In campo: <b>${E(MNL[P("cyc")[0] - 1])} – ${E(MNL[P("cyc")[1] - 1])}</b>, raccolta ${E(MNL[P("hv")[0] - 1])} – ${E(MNL[P("hv")[1] - 1])}</li>`);
     if (P("y")) L.push(row("Resa", nf(P("y"), 2) + " kg/m²", "y"));
     if (P("yt")) L.push(row("Resa a regime", nf(P("yt"), P("yt") < 10 ? 1 : 0) + " kg/pianta", "yt"));
+    if (P("bear") && P("yt")) L.push(row("Primo raccolto", "anno " + nf(P("bear")), "bear"));
+    if (P("H") && P("D")) L.push(`<li>Taglia a regime: <b>${nf(P("H"), 1)} m H × ${nf(P("D"), 1)} m chioma</b> ${chip(srcLv(s.id + ".H"))}</li>`);
     if (P("ph")) L.push(row("pH ideale", nf(P("ph")[0], 1) + "–" + nf(P("ph")[1], 1), "ph"));
+    const dep = f("profondita_cm");
+    if (dep && dep.valore != null) L.push(`<li>Profondità radici: <b>≥ ${nf(dep.valore)} cm</b> ${chip(dep.lv || "calc")}${dep.range ? ` <span class="as-n">(fonte: ${E(fmtR(dep.range))} cm)</span>` : ""}</li>`);
     if (P("tmin") != null) L.push(row("Temperatura minima tollerata", nf(P("tmin"), 1) + " °C", "tmin"));
     if (P("ch")) L.push(row("Ore di freddo", nf(P("ch")), "ch"));
     const fit = suited(F).find(x => x.s.id === s.id), T = TERR[F.terr].n;
@@ -127,19 +146,20 @@
     if (sp) return A.specie(F, sp);
     const has = re => re.test(t);
     if (has(/fid|fonte|font|verific|segnaposto|affidab|quanto.*(sicur|preciso)|intervall/)) return A.fiducia();
+    if (has(/ottimizz|miglior.*(progett|ort|camp|raccolt)|ridur.*(acqu|cost|spre)|dove interven/)) return A.ottimizza(F);
     if (has(/risch|problem|gelat|malatt|pericol|animal|cinghial/)) return A.rischi(F);
     if (has(/cost|spes|euro|prezz|invest|soldi|budget/)) return A.costi(F);
     if (has(/acqua|irrig|piogg|innaff/)) return A.acqua(F);
     if (has(/rend|racc|produc|produz|kg|quanto (rende|produ)/)) return A.raccolto(F);
     if (has(/\bore\b|tempo|lavor|settiman|fatic/)) return A.tempo(F);
     if (has(/clima|temperatur|freddo|caldo|gelo/)) return A.clima(F);
-    if (has(/terren|suol|\bph\b|argill|sabb|compost|miglior|ottimizz|concim|sassi/)) return A.suolo(F);
+    if (has(/terren|suol|\bph\b|argill|sabb|compost|miglior|concim|sassi/)) return A.suolo(F);
     if (has(/colt|pianta|semin|metto|adatt|conviene|cosa (posso|faccio)|consigl/)) return A.coltivare(F);
     return "<p>Non ho capito bene la domanda.</p>" + A.aiuto();
   }
 
   /* ---------- interfaccia ---------- */
-  const SUG = ["Cosa posso coltivare qui?", "Quanto raccolgo?", "Quanta acqua serve?", "Quanto costa?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?"];
+  const SUG = ["Come ottimizzare tutto?", "Cosa posso coltivare qui?", "Quanto raccolgo?", "Quanta acqua serve?", "Quanto costa?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?"];
   const CSS = `.as-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:28;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--forest);color:var(--on-forest);font:600 15px var(--f-d);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .as-p{position:fixed;z-index:31;right:0;bottom:0;left:0;max-width:520px;margin:0 0 0 auto;height:min(78vh,640px);display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
 .as-p[hidden]{display:none}.as-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--rule)}.as-h b{font:700 15px var(--f-d)}

@@ -3,7 +3,7 @@
    Registrato da index.html solo su http: / https: (mai su file://). */
 "use strict";
 
-var CACHE_NAME = "radice2-v5";
+var CACHE_NAME = "radice2-v7";
 var PRECACHE_URLS = [
   "./",
   "./index.html",
