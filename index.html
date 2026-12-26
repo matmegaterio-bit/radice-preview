@@ -1388,8 +1388,10 @@ function renderQuality(){const V=validate(),c=levelCounts(),tot=sum(Object.value
     <li>Colture, varietà, rese, irrigazione, costi: i valori con fonte sono nel registro qui sotto; tutti gli altri sono segnaposto <i class="lv lv-seg"></i>. I nomi di specie e varietà sono reali.</li></ul></div>
   ${registryCard()}
   <div class="card"><p class="eyebrow">Idee per dopo</p><p class="note" style="margin:0">${LATER.map(esc).join(" · ")}</p></div>
-  <div class="card"><p class="eyebrow">Progetto</p><p class="note" style="margin:0 0 8px">Il progetto si salva in questo browser.</p><button class="btn" type="button" id="resetEx">Ripristina l'esempio</button></div>`}
-function openQuality(){renderQuality();$("#drawer").hidden=false;$("#scrim").hidden=false;const b=$("#qClose");if(b)b.focus()}
+  <div class="card"><p class="eyebrow">Progetto</p><p class="note" style="margin:0 0 8px">Il progetto si salva in questo browser.</p><button class="btn" type="button" id="resetEx">Ripristina l'esempio</button></div>
+  <div class="card"><p class="eyebrow">Versione dell'app</p><p class="note" style="margin:0 0 8px">Radice si aggiorna da sola quando sei online (apri il link e basta). Versione in uso: <b id="appVer">…</b>.</p><button class="btn" type="button" id="updBtn">Ricarica l'ultima versione</button></div>`}
+function openQuality(){renderQuality();$("#drawer").hidden=false;$("#scrim").hidden=false;const b=$("#qClose");if(b)b.focus();
+  const av=$("#appVer");if(av){av.textContent="non disponibile";if(window.caches&&caches.keys)caches.keys().then(ks=>{const k=ks.filter(x=>/^radice2-v\d+$/.test(x)).sort((a,c)=>parseInt(a.slice(9),10)-parseInt(c.slice(9),10)).pop();av.textContent=k?"v"+k.slice(9):"prima apertura (nessuna copia salvata)"}).catch(()=>{})}}
 function closeQuality(){$("#drawer").hidden=true;$("#scrim").hidden=true}
 
 /* =====================================================================
@@ -1400,6 +1402,7 @@ function boot(){S=load();S.sel=null;if(!S.opt)S.opt={annata:"media",dT:0,year:5,
   renderTerrSeg();bindMap();bindDoveSide();bindTerreno();bindPrevedi();bindCosti();
   {const nv=$("#nVer"),n=Object.keys(FO()).length;if(nv&&n)nv.textContent=nf(n)}
   document.addEventListener("click",ev=>{const scBtn=ev.target.closest("[data-scroll]");if(scBtn){const dst=document.getElementById(scBtn.dataset.scroll);if(dst)dst.scrollIntoView({behavior:"smooth"});return}const g=ev.target.closest("[data-go]");if(g){ev.preventDefault();go(g.dataset.go);window.scrollTo(0,0);return}if(ev.target.closest("[data-q]")||ev.target.id==="qBtn"){openQuality();return}if(ev.target.id==="qClose"||ev.target.id==="scrim"){closeQuality();return}
+    if(ev.target.id==="updBtn"){ev.target.textContent="Aggiorno…";const go2=()=>location.reload();if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(r=>r?r.update():null).then(go2,go2)}else go2();return}
     if(ev.target.id==="shBtn"){const b=ev.target,url=location.origin+location.pathname,t0=b.textContent,say=m=>{b.textContent=m;setTimeout(()=>{b.textContent=t0},2200)};
       if(navigator.share){navigator.share({title:"Radice",text:"Radice: strumento per decidere cosa fare di un terreno (bozza da provare)",url}).catch(()=>{})}
       else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>say("Link copiato"),()=>say("Copia non riuscita"))}
