@@ -449,7 +449,7 @@ const srcLv=k=>{const f=FO()[k];return f&&LV[f.lv]?f.lv:"seg"};
 /* ---------- territori: rilievo (EU-DEM via Terrain Tiles) e clima (CHELSA via vecchio Radice) ---------- */
 const DEMM={entracque:{z:13,x0:1091355,y0:760294,w:640,h:640},cambiano:{z:13,x0:1093554,y0:754325,w:640,h:640},diano:{z:13,x0:1095325,y0:762852,w:640,h:640},overview:{z:8,x0:33960,y0:23484,w:455,h:459}};
 const CLIM={
-  entracque:{t:[2.6,3.7,7.1,9.8,14.9,18.8,21.6,21.1,17.4,12.9,7.1,3.1],rng:[8.4,8.7,9.4,9.2,9.2,9.5,9.7,9.5,9,8.1,8,8.1],p:[73,53,76,139,127,107,62,78,117,153,124,106]},
+  entracque:{t:[2.6,3.7,7.1,9.8,14.9,18.8,21.6,21.1,17.4,12.9,7.1,3.1],rng:[8.4,8.7,9.4,9.2,9.2,9.5,9.7,9.5,9,8.1,8,8.1],p:[73,53,76,139,127,107,62,78,117,153,124,106],corr:{dT:-2.4,lo:-3.7,hi:-1.1,z:895,k:"clima.entracque_correzione_quota_c"}},
   cambiano:{t:[2.3,4.2,8.8,12.2,16.9,20.7,23.9,23.2,18.7,13.2,7.1,2.9],rng:[7.9,9,10.4,9.8,9.4,10.1,10.5,10.1,8.9,7.4,7.1,7.3],p:[32,36,45,98,103,66,37,51,73,79,67,45]},
   diano:{t:[8.8,9,11.1,13.2,16.9,20.2,23,23.3,20.4,16.9,12.6,9.8],rng:[3.6,3.8,4,3.9,3.7,3.8,3.7,3.6,3.5,3.4,3.4,3.5],p:[54,38,47,87,57,37,21,31,81,102,102,96]}
 };
@@ -461,6 +461,9 @@ function climaCheck(key,tMean,pSum){
   const ent=isLig?"Imperia, 2014–2024 (stazione costiera)":"Piemonte intero, 1991–2020 (pianura e montagna insieme)";
   const warn=(key==="entracque"&&tMean>rT.valore)?`<p class="note" style="color:var(--frost)"><b>Attenzione:</b> Entracque è in montagna, ma qui risulta più calda della media di tutto il Piemonte. È probabile che le temperature siano sovrastimate di alcuni gradi, quindi gelate e ore di freddo sono da ricontrollare con una stazione ARPA prima di fidarsi. In «Prevedi» puoi provare «−2 °C» o «−3 °C» per vedere cosa cambia.</p>`:"";
   return `<p class="note" style="margin-top:6px">Confronto con un riferimento ufficiale${lv("fonte","ARPA Piemonte / ARPAL Liguria")}: nell'app la media annua è ${nf(tMean,1)} °C e la pioggia ${nf(pSum)} mm; ${ent}: ${nf(rT.valore,1)} °C e ${nf(rP.valore)} mm. Sono medie di zone o periodi diversi, quindi servono solo a vedere se l'ordine di grandezza torna.</p>${warn}`}
+/* Correzione di quota delle temperature (stima con intervallo, spiegata in fonti.js alla chiave c.corr.k). */
+function corrNote(key,tMean){const c=CLIM[key]&&CLIM[key].corr;if(!c)return "";const r=x=>nf(x,1);
+  return `<p class="note" style="margin-top:6px"><b>Temperature corrette per la quota${lv("calc","stima con gradiente termico alpino, intervallo ±1,3 °C")}:</b> la serie CHELSA di Entracque era troppo calda per la montagna, quindi l'ho abbassata di ${r(-c.dT)} °C (stima tra ${r(-c.hi)} e ${r(-c.lo)} °C) per una quota di ${nf(c.z)} m, quella del paese: la media annua ora è ${r(tMean)} °C (circa ${r(tMean+c.lo-c.dT)}–${r(tMean+c.hi-c.dT)} °C). Se il tuo terreno è a un'altezza diversa, dimmela. In «Prevedi» con «Temperature (prova)» puoi vedere cosa cambia agli estremi (−1 °C e +1 °C).</p>`}
 const TERR={
   entracque:{n:"Entracque",sub:"Valle Gesso, Alpi Marittime",prov:"CN",lat:44.2405,lon:7.3985,town:[44.2405,7.3985]},
   cambiano:{n:"Cambiano",sub:"Pianura a sud-est di Torino",prov:"TO",lat:44.97,lon:7.776,town:[44.97,7.776]},
@@ -474,7 +477,7 @@ function Phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p
 function hargreaves(lat,m,T,rng){const J=KLEIN[m],ph=lat*Math.PI/180,dr=1+.033*Math.cos(2*Math.PI*J/365),d=.409*Math.sin(2*Math.PI*J/365-1.39),ws=Math.acos(clamp(-Math.tan(ph)*Math.tan(d),-1,1)),Ra=24*60/Math.PI*.082*dr*(ws*Math.sin(ph)*Math.sin(d)+Math.cos(ph)*Math.cos(d)*Math.sin(ws));return Math.max(0,.0023*(T+17.8)*Math.sqrt(Math.max(rng,0))*Ra*.408)}
 const CLC={};
 function climateOf(key,dT=0){const ck=key+"|"+dT;if(CLC[ck])return CLC[ck];const T=TERR[key],c=CLIM[key];
-  const t=c.t.map(x=>x+dT),tn=t.map((x,m)=>x-c.rng[m]/2),tx=t.map((x,m)=>x+c.rng[m]/2);
+  const kq=c.corr?c.corr.dT:0,t=c.t.map(x=>x+dT+kq),tn=t.map((x,m)=>x-c.rng[m]/2),tx=t.map((x,m)=>x+c.rng[m]/2);
   const frost=tn.map(x=>Phi(-x/3.5));
   const chill=t.map((x,m)=>{let n=0;for(let h=0;h<24;h++){const v=x+c.rng[m]/2*Math.cos(2*Math.PI*(h-15)/24);if(v>0&&v<=7.2)n++}return n*MD[m]});
   const chillTot=chill[10]+chill[11]+chill[0]+chill[1];
@@ -818,7 +821,7 @@ function renderDoveSide(){const el=$("#doveSide");if(!el)return;const T=TERR[S.t
   const scS=window.RADICE_SCENARI?RADICE_SCENARI.getScenario(S.terr,"secco"):null,scU=window.RADICE_SCENARI?RADICE_SCENARI.getScenario(S.terr,"umido"):null,hasSc=!!(scS&&scU&&scS.available&&scU.available),pSum=sum(C.p),pScTxt=hasSc?`<small class="dim" style="font-size:11px">secco–umido: ${nf(pSum*scS.rainFactor)}–${nf(pSum*scU.rainFactor)} mm${lv("calc","scenari ARPA/ARPAL")}</small>`:"",tMean=sum(C.t)/12,tScTxt=hasSc&&scS.dTFromSource?`<small class="dim" style="font-size:11px">media ${nf(tMean,1)} °C · anno secco +${nf(scS.dT,1)} °C${lv("fonte","ARPA/ARPAL")}</small>`:"";
   h+=`<div class="card"><p class="eyebrow">Clima di ${esc(T.n)}${lv("verif","CHELSA 1981–2010 via vecchio Radice")}</p>${climateChart(C)}<div class="legend-i"><span><i style="background:var(--frost)"></i>temperatura media, tra minime e massime</span><span><i style="background:var(--lake);opacity:.4"></i>pioggia (mm)</span><span><i style="background:var(--lake);opacity:.15"></i>mesi con gelate</span></div>
     <div class="kv" style="margin-top:10px"><div><span>Pioggia annua</span><b>${nf(pSum)} mm</b>${pScTxt}</div><div><span>Evapotraspirazione${lv("calc","Hargreaves, FAO-56")}</span><b>${nf(sum(C.et0))} mm</b>${tScTxt}</div><div><span>Ultime gelate${lv("ipotesi")}</span><b>${C.last>=0?MNL[C.last]:"rare"}</b></div><div><span>Ore di freddo nov–feb${lv("ipotesi")}</span><b>${nf(C.chillTot)}</b></div></div>
-    <p class="note">Temperature e pioggia vengono da CHELSA (1981–2010) e sono riprese dal vecchio Radice: vanno ricontrollate, perché in inverno le valli di montagna possono essere più fredde. L'intervallo secco–umido usa gli scostamenti verificati ARPA/ARPAL; gelate e ore di freddo usano un modello semplice.</p>${climaCheck(S.terr,tMean,pSum)}</div>`;
+    <p class="note">Temperature e pioggia vengono da CHELSA (1981–2010) e sono riprese dal vecchio Radice: vanno ricontrollate, perché in inverno le valli di montagna possono essere più fredde. L'intervallo secco–umido usa gli scostamenti verificati ARPA/ARPAL; gelate e ore di freddo usano un modello semplice.</p>${corrNote(S.terr,tMean)}${climaCheck(S.terr,tMean,pSum)}</div>`;
   h+=`<div class="card"><p class="eyebrow">Territorio</p><h3 class="tname">${esc(T.n)} <span class="dim" style="font-weight:500">${T.prov}</span></h3><p class="sub">${esc(T.sub)}</p><canvas class="ovw" id="ovw" width="455" height="459" aria-label="Rilievo del Nord-Ovest con i tre territori"></canvas><p class="note">Tocca la mappa piccola per cambiare territorio. Per ora i territori sono tre; la stessa logica vale per qualunque luogo.</p></div>`;
   el.innerHTML=h;drawOverview()}
 function bindDoveSide(){const el=$("#doveSide");

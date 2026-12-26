@@ -704,6 +704,16 @@ const FONTI =
   "valore": 20,
   "verificato": "2026-12-20"
  },
+ "clima.entracque_correzione_quota_c": {
+  "cit": "Yearly lapse rates ranging from ?0.54° to ?0.58°C (100 m)?1 were obtained.",
+  "lv": "calc",
+  "nota": "STIMA, non misura. Correzione delle temperature di Entracque per la quota: -2,4 °C (intervallo -3,7…-1,1). Come: la quota del paese (895 m) è letta dal rilievo dell'app; Cambiano (253 m) fa da riferimento perché la serie CHELSA 1981–2010 è la stessa fonte (media annua 12,84 °C). Temperatura attesa a 895 m = 12,84 - 0,56 x (895-253)/100 = 9,24 °C (gradiente -0,56, metà dell'intervallo -0,54…-0,58 °C/100 m). La media annua CHELSA di Entracque nell'app era 11,675 °C, quindi correzione = 9,24 - 11,675 = -2,4 °C (a quota di partenza della serie ≈ 460 m). Incertezza ±1,3 °C: ±0,9 per la quota di partenza (non registrata dal vecchio Radice) e ±1 dichiarato dalla fonte sulla singola stazione. Quota 895 m = paese, ipotesi finché Matteo non indica la quota del terreno (richiesta Q-ENT1). Vale come correzione uniforme su tutti i mesi: la fonte dice solo che il gradiente è maggiore d'estate, senza numeri.",
+  "punto": "Abstract (gradiente annuo); calcolo dell'agente sulle serie CLIM di index.html",
+  "ref": "Rolland C., Spatial and Seasonal Variations of Air Temperature Lapse Rates in Alpine Regions, Journal of Climate 16(7), 2003",
+  "url": "https://bibbase.org/network/publication/rolland-spatialandseasonalvariationsofairtemperaturelapseratesinalpineregions",
+  "valore": -2.4,
+  "verificato": null
+ },
  "clima.imperia_pioggia_media_mm": {
   "cit": "Tabella 1 – andamento in mm di precipitazione annua cumulata e temperatura media dell'aria in °C nei quattro capoluoghi regionali. ... Imperia Osservatorio Meteo sismico",
   "lv": "calc",
