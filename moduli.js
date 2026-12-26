@@ -487,8 +487,9 @@ window.RADICE_MODULI = (function () {
     }
     var climMap = getCLIM();
     if (F && climMap[F.terr] && Array.isArray(tempRange)) {
+      var kq = climMap[F.terr].corr ? climMap[F.terr].corr.dT : 0; /* correzione di quota (come climateOf in index.html) */
       climMap[F.terr].t.forEach(function (t0, m) {
-        var t = t0 + dT;
+        var t = t0 + dT + kq;
         if (t < tempRange[0]) coldMonths.push(MN[m]);
         else if (t > tempRange[1]) hotMonths.push(MN[m]);
         else activeMonths.push(MN[m]);
