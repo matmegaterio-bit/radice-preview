@@ -1931,6 +1931,19 @@ const FONTI =
   "valore": 2.3,
   "verificato": "2026-12-25"
  },
+ "nocciolo.ph": {
+  "cit": "Hazelnut orchard planning ... Soil pH between 6-7",
+  "lv": "fonte",
+  "nota": "pH consigliato per il nocciolo (hazelnut) nella guida di produzione della Columbia Britannica. Il valore precedente (6–7,5) era un segnaposto. Altre fonti (Univ. Wisconsin) dicono che il pH ottimo non è noto e che il nocciolo si trova tra 4,5 e 7,5: qui si usa l'intervallo consigliato per la coltivazione, non quello tollerato.",
+  "punto": "Sezione sul sito/suolo («Soil pH between 6-7»); titolo pagina «Hazelnut orchard planning», aggiornata 6 febbraio 2025",
+  "ref": "Province of British Columbia (Ministry of Agriculture), Hazelnut orchard planning, Hazelnuts Production Guide, 2025",
+  "url": "https://www2.gov.bc.ca/gov/content/industry/agriculture-seafood/animals-and-crops/crop-production/hazelnuts-production-guide/orchard-planning",
+  "valore": [
+   6.0,
+   7.0
+  ],
+  "verificato": null
+ },
  "noce.D": {
   "cit": "English Walnut is a broadleaf deciduous tree that usually grows 40 to 60 feet tall and equally as wide",
   "lv": "calc",
