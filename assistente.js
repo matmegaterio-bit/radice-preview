@@ -101,7 +101,8 @@
   A.fiducia = () => {
     const c = levelCounts(), tot = sum(Object.values(c)), ok = c.fonte + c.calc + c.tuo, F = FO(), n = Object.keys(F).length;
     const rng = [...new Set(Object.entries(F).filter(([k, v]) => v.range && /\.(y|yt)$/.test(k)).map(([k]) => k.split(".")[0]))].map(id => SP[id] ? SP[id].n.toLowerCase() : id).sort();
-    return `<p>Su ${nf(tot)} numeri del catalogo, <b>${nf(ok)}</b> (${nf(ok / tot * 100)}%) hanno una fonte o un tuo dato; <b>${nf(c.seg)}</b> sono ancora segnaposto ${chip("seg")}.</p><p>Le fonti verificate sono ${nf(n)}. Rese con intervallo di fonte (${rng.length}): ${E(rng.join(", ") || "nessuna")}.</p>`
+    const cst = Object.keys(F).filter(k => k.startsWith("costi.")).map(k => UC[k.slice(6)] ? UC[k.slice(6)].n.toLowerCase() : k.slice(6)).sort();
+    return `<p>Su ${nf(tot)} numeri del catalogo, <b>${nf(ok)}</b> (${nf(ok / tot * 100)}%) hanno una fonte o un tuo dato; <b>${nf(c.seg)}</b> sono ancora segnaposto ${chip("seg")}.</p><p>Le fonti verificate sono ${nf(n)}. Rese con intervallo di fonte (${rng.length}): ${E(rng.join(", ") || "nessuna")}.${cst.length ? ` Costi da fonte (${cst.length}): ${E(cst.join(", "))}.` : ""}</p>`
       + note("Dove vedi il pallino «segnaposto» il numero serve solo a provare l'app. Il dettaglio è in «Qualità dei dati».");
   };
   A.specie = (F, s) => {

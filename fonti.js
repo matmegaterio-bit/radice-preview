@@ -831,6 +831,23 @@ const FONTI =
   "valore": 1.0,
   "verificato": "2026-12-20"
  },
+ "costi.acqua": {
+  "cit": "C) Uso Agricolo e Zootecnico — Quota Variabile Acquedotto (€/mc): Privati tariffa base (0-200 mc/anno) 1,096285 €/mc, I Eccedenza (201-500 mc/anno) 2,340517 €/mc; Imprenditori tariffa base (0-1.000 mc/anno) 0,896961 €/mc",
+  "lv": "calc",
+  "nota": "Tariffa 2026 dell'acquedotto Rivieracqua (ATO 1 Imperia, Diano Marina) per uso agricolo e zootecnico, al netto di IVA (10%), quota fissa annua (27,75 €/anno) e oneri perequativi ARERA (~0,04 €/m³); esclusi fognatura e depurazione. Valore centrale 1,10 €/m³ = tariffa base Privati (0–200 m³/anno, 1,096285 €/m³); fascia 0,90–2,34 €/m³ = da base Imprenditori agricoli (0,896961) a I eccedenza Privati (2,340517). Per consorzi irrigui o altri gestori (SMAT Torino, ACDA Cuneo) inserisci il tuo prezzo in «I tuoi prezzi».",
+  "punto": "Sezione C) Uso Agricolo e Zootecnico — Quota Variabile Acquedotto (in vigore dal 01/01/2026, Delibera ARERA 325/2025/R/IDR)",
+  "range": [
+   0.9,
+   2.34
+  ],
+  "range_cit": "Imprenditori base (0-1.000 mc/anno): 0,896961 €/mc | Privati base (0-200 mc/anno): 1,096285 €/mc | Privati I Eccedenza (201-500 mc/anno): 2,340517 €/mc",
+  "range_nota": "Estremo basso = base Imprenditori agricoli 0,896961 €/m³ (arrotondato a 0,90); estremo alto = I eccedenza Privati 2,340517 €/m³ (arrotondato a 2,34); valore centrale = base Privati 1,096285 €/m³ (arrotondato a 1,10), fascia tipica dei nostri terreni (≤ 200 m³/anno). Valori al netto di IVA e perequazione ARERA.",
+  "range_url": "https://www.rivieracqua.it/wp-content/uploads/2026/08/tariffe-ufficiali-2026.pdf",
+  "ref": "Rivieracqua S.p.A. (ATO 1 Imperia), Tariffe ufficiali del Servizio Idrico Integrato – Anno 2026 (Delibera ARERA 325/2025/R/IDR)",
+  "url": "https://www.rivieracqua.it/wp-content/uploads/2026/08/tariffe-ufficiali-2026.pdf",
+  "valore": 1.1,
+  "verificato": "2026-12-26"
+ },
  "costi.kwh": {
   "cit": "sarà di 27,97 centesimi di euro per kilowattora, tasse incluse (I trimestre 2026) | sarà di 43,43 centesimi di euro per kilowattora, tasse incluse (IV trimestre 2026)",
   "lv": "calc",
