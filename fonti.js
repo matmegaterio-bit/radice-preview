@@ -410,6 +410,19 @@ const FONTI =
   "valore": 3.91,
   "verificato": "2026-12-18"
  },
+ "castagno.ph": {
+  "cit": "The trees grow best in well-draining, acid loam soils and require a pH between 4.5 and 6.5.",
+  "lv": "fonte",
+  "nota": "pH richiesto dal castagno secondo la scheda Penn State (PlantVillage). La pagina parla di «Chestnut (Castanea spp.)» e include il castagno europeo, senza nominare C. sativa: il valore è quindi per il genere. Una pagina Michigan State (castagni non europei) dà 5,5–6,5 ma non si è potuta aprire (testo vuoto): non usata. Il valore precedente (4,5–6) era un segnaposto.",
+  "punto": "Sezione «Propagation», voce «Basic requirements»; titolo pagina «Chestnut | Diseases and Pests, Description, Uses, Propagation»; autore e anno non indicati sulla pagina",
+  "ref": "Penn State University, PlantVillage, Chestnut | Diseases and Pests, Description, Uses, Propagation, pagina web (anno non indicato)",
+  "url": "https://plantvillage.psu.edu/topics/chestnut/infos",
+  "valore": [
+   4.5,
+   6.5
+  ],
+  "verificato": null
+ },
  "cavolo.kc": {
   "cit": "Cabbage 1.05 0.95 0.4",
   "lv": "fonte",
