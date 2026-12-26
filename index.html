@@ -365,7 +365,7 @@ input[type=checkbox]{accent-color:var(--forest);width:16px;height:16px;margin:0}
     <button class="step" type="button" data-go="prevedi"><b>4</b><span>Prevedi</span></button>
     <button class="step" type="button" data-go="costi"><b>5</b><span>Costi</span></button>
   </nav>
-  <div class="topr"><label class="lbl-s" for="fsel">Terreno attivo</label><select id="fsel"></select><button class="btn sm" id="qBtn" type="button">Qualità dei dati</button></div>
+  <div class="topr"><label class="lbl-s" for="fsel">Terreno attivo</label><select id="fsel"></select><button class="btn sm" id="qBtn" type="button">Qualità dei dati</button><button class="btn sm" id="shBtn" type="button" title="Invia il link dell'app a un'altra persona (non invia i tuoi dati)">Condividi</button></div>
 </header>
 <p class="draftbar"><span>Bozza da provare.</span><span><b id="nVer">Alcuni</b> dati hanno una fonte verificata<i class="lv lv-fonte" title="Da fonte"></i>; gli altri numeri di colture, varietà e costi sono ancora segnaposto<i class="lv lv-seg" title="Segnaposto"></i> e servono a provare l'interfaccia. Rilievo e sole sono calcolati da dati reali<i class="lv lv-calc" title="Calcolato"></i>, il clima è da ricontrollare<i class="lv lv-verif" title="Da ricontrollare"></i>.</span><button class="linkbtn" type="button" data-q>Cosa significano i simboli</button></p>
 
@@ -1400,6 +1400,10 @@ function boot(){S=load();S.sel=null;if(!S.opt)S.opt={annata:"media",dT:0,year:5,
   renderTerrSeg();bindMap();bindDoveSide();bindTerreno();bindPrevedi();bindCosti();
   {const nv=$("#nVer"),n=Object.keys(FO()).length;if(nv&&n)nv.textContent=nf(n)}
   document.addEventListener("click",ev=>{const scBtn=ev.target.closest("[data-scroll]");if(scBtn){const dst=document.getElementById(scBtn.dataset.scroll);if(dst)dst.scrollIntoView({behavior:"smooth"});return}const g=ev.target.closest("[data-go]");if(g){ev.preventDefault();go(g.dataset.go);window.scrollTo(0,0);return}if(ev.target.closest("[data-q]")||ev.target.id==="qBtn"){openQuality();return}if(ev.target.id==="qClose"||ev.target.id==="scrim"){closeQuality();return}
+    if(ev.target.id==="shBtn"){const b=ev.target,url=location.origin+location.pathname,t0=b.textContent,say=m=>{b.textContent=m;setTimeout(()=>{b.textContent=t0},2200)};
+      if(navigator.share){navigator.share({title:"Radice",text:"Radice: strumento per decidere cosa fare di un terreno (bozza da provare)",url}).catch(()=>{})}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(()=>say("Link copiato"),()=>say("Copia non riuscita"))}
+      else{say("Copia: "+url)}return}
     if(ev.target.id==="resetEx"){if(ev.target.dataset.confirm!=="1"){ev.target.dataset.confirm="1";ev.target.textContent="Conferma: torna all'esempio";ev.target.classList.add("warn");return}S=example();PV=null;$("#pg-progetta").dataset.fid="";save();closeQuality();Promise.all(Object.keys(TERR).map(k=>loadDEM(k).then(D=>{S.fields.filter(f=>f.terr===k).forEach(f=>fillGeo(f,D))}))).then(()=>{save();render()});MAP.key=null;render()}});
   $("#fsel").addEventListener("change",ev=>setField(ev.target.value));
   window.addEventListener("hashchange",()=>{const p=(location.hash||"").slice(1);if(PAGES.includes(p)&&p!==S.page){S.page=p;save();render()}});

@@ -848,6 +848,23 @@ const FONTI =
   "valore": 1.1,
   "verificato": "2026-12-26"
  },
+ "costi.analisi": {
+  "cit": "l'analisi più frequentemente richiesta è quella relativa ad un \"pacchetto analisi tipo\" per campioni di terreno, che per utente registrato ha un prezzo di 42,00 euro compresa IVA al 22 % | Tariffa A Tariffa B Tariffa C Pacchetto analisi tipo ... 42,00 54,00 58,00",
+  "lv": "calc",
+  "nota": "Prezzo di un «pacchetto analisi tipo» sul terreno al Laboratorio Agrochimico Regionale del Piemonte, IVA 22% inclusa: 42 € (tariffa A, utente registrato), 54 € (tariffa B), 58 € (tariffa C). Il valore centrale 50 € è la metà dell'intervallo, perché non è chiaro quale tariffa tocchi a te. Non abbiamo potuto leggere l'elenco dei parametri compresi nel pacchetto: chiedilo al laboratorio, e altri laboratori (anche privati: un'analisi completa con tessitura e CSC può costare di più) hanno prezzi diversi. Se hai un preventivo, inseriscilo in «I tuoi prezzi».",
+  "punto": "Determina regionale 2025 (BUR Piemonte 2025/39) sulle tariffe del Laboratorio Agrochimico; tariffario del laboratorio (colonne Tariffa A / B / C, riga «Pacchetto analisi tipo»)",
+  "range": [
+   42,
+   58
+  ],
+  "range_cit": "Pacchetto analisi tipo: Tariffa A 42,00 | Tariffa B 54,00 | Tariffa C 58,00 (IVA inclusa)",
+  "range_nota": "Estremi = la tariffa più bassa (A, 42,00 €) e la più alta (C, 58,00 €) del pacchetto tipo; valore centrale 50 € = punto medio. Il 42,00 € è confermato anche dalla determina regionale del 30/11/2026 (BU49 del 10/12/2026); 54 e 58 € tornano con gli sconti per fascia (A −35%, B −15%, C −10% sul prezzo pieno), ma la tabella completa non è stata letta.",
+  "range_url": "https://servizi.regione.piemonte.it/media/1653/download",
+  "ref": "Regione Piemonte, Laboratorio Agrochimico Regionale: determina dirigenziale 2025 (BUR n. 39/2025) e tariffario prestazioni (terreni)",
+  "url": "https://www.regione.piemonte.it/governo/bollettino/abbonati/2025/39/attach/dda1700000781_10400.pdf",
+  "valore": 50,
+  "verificato": "2026-12-26"
+ },
  "costi.kwh": {
   "cit": "sarà di 27,97 centesimi di euro per kilowattora, tasse incluse (I trimestre 2026) | sarà di 43,43 centesimi di euro per kilowattora, tasse incluse (IV trimestre 2026)",
   "lv": "calc",
