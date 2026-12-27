@@ -292,6 +292,8 @@ window.RADICE_MODULI = (function () {
     var somSabBuono = fv("suolo.som_sabbioso_buono_perc");
 
     /* Compatibilità pH delle specie attive nel progetto (solo da *.ph verificate o marcate seg) */
+    var act = (F && F.act) || {};
+    var phEff = s.ph + (act.calce ? 0.5 : 0) - (act.zolfo ? 0.3 : 0);
     var spChecks = [];
     var seenSp = {};
     if (F && typeof SP === "object" && SP) {
@@ -305,16 +307,17 @@ window.RADICE_MODULI = (function () {
         var vPh = fv(phKey);
         var rng = Array.isArray(vPh) ? vPh : (SP[id].par && SP[id].par.ph);
         if (!Array.isArray(rng)) return;
-        var ok = s.ph >= rng[0] && s.ph <= rng[1];
-        var tol = !ok && s.ph >= rng[0] - 0.3 && s.ph <= rng[1] + 0.3;
+        var ok = phEff >= rng[0] && phEff <= rng[1];
+        var tol = !ok && phEff >= rng[0] - 0.3 && phEff <= rng[1] + 0.3;
+        var estOut = !!(ok && estPh && (estPh[0] < rng[0] - 0.3 || estPh[1] > rng[1] + 0.3));
         spChecks.push({
           id: id,
           name: SP[id].n,
           phKey: phKey,
           verified: Array.isArray(vPh),
           range: rng,
-          status: ok ? "good" : (tol ? "mid" : "bad"),
-          label: ok ? "Ottimale" : (tol ? "Al limite" : "Fuori fascia")
+          status: estOut ? "mid" : (ok ? "good" : (tol ? "mid" : "bad")),
+          label: estOut ? "Incerto (stima)" : (ok ? "Ottimale" : (tol ? "Al limite" : "Fuori fascia"))
         });
       });
     }
@@ -328,6 +331,7 @@ window.RADICE_MODULI = (function () {
       awcEstMm: awcEstMm,
       awcEstWidened: awcEstWidened,
       estPh: estPh,
+      phEff: phEff,
       phOpt: phOpt,
       amendTex: amendTex,
       bedArea: bedArea,
@@ -526,7 +530,8 @@ window.RADICE_MODULI = (function () {
     }
     var climMap = getCLIM();
     if (F && climMap[F.terr] && Array.isArray(tempRange)) {
-      var kq = (climMap[F.terr].corr ? climMap[F.terr].corr.dT : 0) + (typeof window.zOff === "function" ? window.zOff(F.terr, F.e) : 0); /* correzione di quota (come climateOf in index.html) */
+      var zFn = typeof zOff === "function" ? zOff : (typeof window.zOff === "function" ? window.zOff : null);
+      var kq = (climMap[F.terr].corr ? climMap[F.terr].corr.dT : 0) + (zFn ? zFn(F.terr, F.e) : 0); /* correzione di quota (come climateOf in index.html) */
       climMap[F.terr].t.forEach(function (t0, m) {
         var t = t0 + dT + kq;
         if (t < tempRange[0]) coldMonths.push(MN[m]);
@@ -1034,7 +1039,7 @@ window.RADICE_MODULI = (function () {
       }).join("") + "</tbody></table></div>";
   }
 
-  function calcPlausibilita(F, R, fd) {
+  function calcPlausibilita(F, R, fd, opt) {
     var trials = (fd && Array.isArray(fd.sperimenta)) ? fd.sperimenta : [];
     var obsBySp = {};
     trials.forEach(function (tr) {
@@ -1046,19 +1051,22 @@ window.RADICE_MODULI = (function () {
     });
 
     var rows = (R && Array.isArray(R.rows) ? R.rows : []).map(function (r) {
-      var spId = r.k === "bed"
-        ? (r.bed && r.bed.crops && r.bed.crops.find(function (c) {
-            var s = getSP()[c.sp];
-            return s && r.label.indexOf(s.n) === 0;
-          }))
-        : (r.t ? { sp: r.t.sp } : null);
-      var id = spId ? spId.sp : null;
+      var id = r.sp || (r.t ? r.t.sp : null);
+      if (!id && r.k === "bed" && r.bed && r.bed.crops) {
+        var found = r.bed.crops.find(function (c) {
+          var s = getSP()[c.sp];
+          return s && (r.label === s.n || r.label.indexOf(s.n + " · ") === 0);
+        });
+        id = found ? found.sp : null;
+      }
       var yKey = id ? id + (r.k === "tree" ? ".yt" : ".y") : null;
       var yVer = yKey ? fv(yKey) : null;
       var yFe = yKey ? fe(yKey) : null;
-      var yRng = (yKey && !(yFe && yFe.range_tipo === "parziale")) ? frange(yKey) : null;
+      var rawRng = yKey ? frange(yKey) : null;
       var spObj = id ? getSP()[id] : null;
       var baseY = yVer != null ? yVer : (spObj && spObj.par ? (r.k === "tree" ? spObj.par.yt : spObj.par.y) : null);
+      var isPartial = !!(rawRng && ((yFe && yFe.range_tipo === "parziale") || (baseY > 0 && (rawRng[1] <= baseY * 1.02 || rawRng[0] >= baseY * 0.98))));
+      var yRng = isPartial ? null : rawRng;
       var scale = (baseY > 0 && r.kg >= 0) ? (r.kg / baseY) : 0;
       var obs = (id && r.k === "bed" && obsBySp[id]) ? obsBySp[id] : [];
       var sh = shrinkageEstimate(baseY, yRng, obs, 3);
@@ -1072,6 +1080,7 @@ window.RADICE_MODULI = (function () {
         yKey: yKey,
         verified: yVer != null,
         hasRange: !!kgRange,
+        partialRange: isPartial,
         nObs: sh.n,
         wShrink: sh.w,
         kgBase: r.kg,
@@ -1082,22 +1091,34 @@ window.RADICE_MODULI = (function () {
       };
     });
 
-    /* Acqua irrigua: inviluppo [umido, medio, secco] da scenari verificati RADICE_SCENARI */
+    /* Acqua irrigua: inviluppo [umido, medio, secco] da scenari verificati RADICE_SCENARI.
+       Quando forecast0 è disponibile ricalcola esattamente Hargreaves + FAO-56 + efficienza irrigua
+       con pioggia e temperatura ARPA/ARPAL (rispettando coperture e colture non irrigate, zero irrigazione fantasma). */
     var waterEnv = null;
     if (F && R && Array.isArray(R.water) && Array.isArray(R.rain) && window.RADICE_SCENARI) {
       var scs = ["umido", "medio", "secco"].map(function (id) {
         return window.RADICE_SCENARI.getScenario(F.terr, id);
       });
+      var fc0 = typeof forecast0 === "function" ? forecast0 : (typeof window.forecast0 === "function" ? window.forecast0 : null);
+      var baseO = opt || (typeof S === "object" && S && S.opt ? S.opt : {});
+      var yr0 = Number.isFinite(+baseO.year) ? +baseO.year : 5;
+      var dt0 = Number.isFinite(+baseO.dT) ? +baseO.dT : 0;
       var bySc = {};
       scs.forEach(function (sc) {
         var fRain = Number.isFinite(sc.rainFactor) ? sc.rainFactor : 1;
         var totIrr = 0;
-        for (var m = 0; m < 12; m++) {
-          var baseIrr = +R.water[m] || 0;
-          var baseRain = +R.rain[m] || 0;
-          var etNeed = baseIrr + baseRain;
-          var rainSc = baseRain * fRain;
-          totIrr += Math.max(0, etNeed - rainSc);
+        if (fc0) {
+          totIrr = sc.available
+            ? fc0(F, { annata: "media", dT: dt0 + (sc.dT || 0), rMul: fRain, year: yr0, _nb: 1 }).waterTot
+            : (+R.waterTot || 0);
+        } else {
+          for (var m = 0; m < 12; m++) {
+            var baseIrr = +R.water[m] || 0;
+            var baseRain = +R.rain[m] || 0;
+            var etNeed = baseIrr + baseRain;
+            var rainSc = baseRain * fRain;
+            totIrr += Math.max(0, etNeed - rainSc);
+          }
         }
         bySc[sc.id] = { id: sc.id, label: sc.shortLabel, m3: totIrr, available: sc.available };
       });
@@ -1165,7 +1186,9 @@ window.RADICE_MODULI = (function () {
             ? '<span class="tag good">Shrinkage n=' + r.nObs + " (w=" + nf(r.wShrink * 100, 0) + "%)</span>"
             : (r.hasRange
                 ? '<span class="tag good">Range da fonte</span>' + badge(r.yKey)
-                : (r.verified ? '<span class="dim">Solo valore medio</span>' + badge(r.yKey) : '<span class="dim">Segnaposto</span>'));
+                : (r.partialRange
+                    ? '<span class="dim">Range fonte parziale</span>' + badge(r.yKey)
+                    : (r.verified ? '<span class="dim">Solo valore medio</span>' + badge(r.yKey) : '<span class="dim">Segnaposto</span>')));
           return "<tr><td><b>" + esc(r.label) + '</b><br><span class="dim">' + esc(r.where) + "</span></td>" +
             '<td class="n">' + nf(r.kgEst, r.kgEst < 10 ? 1 : 0) + " kg</td>" +
             '<td class="n">' + rngCell + "</td>" +
@@ -1184,7 +1207,7 @@ window.RADICE_MODULI = (function () {
         '<div><span>Colture aggiornate con «sperimenta»</span><b>' + P.withObsCount + "</b></div>" +
       "</div>" +
       rowsHtml +
-      '<p class="note">Nota acqua irrigua: l\'inviluppo umido/medio/secco è un\'approssimazione ottenuta scalando la pioggia utile già calcolata per l\'annata selezionata con i fattori ARPA/ARPAL.</p>' +
+      '<p class="note">Nota acqua irrigua: l\'inviluppo umido/medio/secco ricalcola il bilancio idrico (Hargreaves + FAO-56 + efficienza irrigua) con le variazioni verificate ARPA/ARPAL di pioggia e temperatura, rispettando coperture e colture non irrigate.</p>' +
     "</div>";
   }
 
@@ -1228,7 +1251,7 @@ window.RADICE_MODULI = (function () {
       : "";
 
     var spRows = r.spChecks.length
-      ? '<div class="tbl-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>Specie nel progetto</th><th>pH adatto</th><th>Esito sul tuo pH (' + nf(F.soil.ph, 1) + ')</th></tr></thead><tbody>' +
+      ? '<div class="tbl-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>Specie nel progetto</th><th>pH adatto</th><th>Esito sul tuo pH (' + nf(r.phEff, 1) + (r.estPh ? " · stima " + nf(r.estPh[0], 1) + "–" + nf(r.estPh[1], 1) : "") + ')</th></tr></thead><tbody>' +
         r.spChecks.map(function (c) {
           return "<tr><td>" + esc(c.name) + "</td><td class=\"mono\">" + nf(c.range[0], 1) + "–" + nf(c.range[1], 1) + badge(c.phKey) + '</td><td><span class="tag ' + c.status + '">' + esc(c.label) + "</span></td></tr>";
         }).join("") + "</tbody></table></div>"
@@ -1551,7 +1574,7 @@ window.RADICE_MODULI = (function () {
     var empBlock = valsAll.length >= 2
       ? '<p class="note" style="margin:0 0 10px"><b>Intervallo empirico spese reali (M1, n=' + valsAll.length + '):</b> min ' +
           eur(Math.min.apply(null, valsAll)) + " · mediana " + eur(medianOf(valsAll)) + " · max " + eur(Math.max.apply(null, valsAll)) + tuoBadge("distribuzione reale delle voci registrate") + "</p>"
-      : '<p class="note" style="margin:0 0 10px">Nessun intervallo di confidenza sui prezzi segnaposto: registra almeno 2 spese reali per vedere l\'intervallo empirico [min, mediana, max].</p>';
+      : '<p class="note" style="margin:0 0 10px">Sui prezzi segnaposto sopra vale solo il margine prudenziale scelto da te; registra almeno 2 spese reali qui sotto per vedere l\'intervallo empirico [min, mediana, max] delle tue spese.</p>';
     var rows = list.length
       ? '<div class="tbl-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>Data</th><th>Tipo</th><th>Descrizione</th><th class="n">Speso</th><th></th></tr></thead><tbody>' +
         list.map(function (e) {
