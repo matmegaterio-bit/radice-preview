@@ -1967,6 +1967,23 @@ const FONTI =
   ],
   "verificato": "2026-12-27"
  },
+ "nocciolo.yt": {
+  "cit": "Yield (kg tree−1) ... Tonda Gentile 2.23 ± 0.65",
+  "lv": "fonte",
+  "nota": "Resa per pianta del nocciolo Tonda Gentile (sinonimo: Tonda Gentile delle Langhe o Trilobata, dichiarato nella stessa pagina: «'Tonda Gentile' (synonym Tonda Gentile delle Langhe or Tonda Gentile Trilobata)»). Media di quattro anni di piante adulte in piena produzione (impianto del 2000, 5,0 m × 4,0 m = 500 piante/ha) a Caprarola (VT), 570 m s.l.m. L'intervallo 1,58–2,88 è media ± deviazione standard tra gli anni (2,23 ± 0,65): misura la variazione da un anno all'altro, non la differenza tra siti. Coerenza: 2,23 kg × 500 piante/ha ≈ 1,1 t/ha l'anno, vicino alla media piemontese ISTAT 2022 (1,47 t/ha). Il valore precedente (3 kg) era un segnaposto. Letto con web-fetch da un sub-agente (tabella 1 e testo, coerenti tra loro); verifica a posteriori di Gemini ancora da fare.",
+  "punto": "Tabella 1, colonna «Yield (kg tree−1)», valori «mean ± SD of four–year determinations»; sez. 2.1 (sesto 5,0 × 4,0 m) e Conclusions (500 plants ha−1)",
+  "range": [
+   1.58,
+   2.88
+  ],
+  "range_cit": "Yield (kg tree−1) ... Tonda Gentile 2.23 ± 0.65",
+  "range_nota": "Media ± 1 deviazione standard tra le quattro annate: 2,23 − 0,65 = 1,58; 2,23 + 0,65 = 2,88.",
+  "range_url": "https://mdpi.com/1999-4907/15/5/833",
+  "ref": "Pacchiarelli A., Lupo M., Ferrucci A., Giovanelli F., Priori S., Pica A.L., Silvestri C., Cristofori V., Phenology, Yield and Nut Traits Evaluation of Twelve European Hazelnut Cultivars Grown in Central Italy, Forests 15(5):833, 2024",
+  "url": "https://mdpi.com/1999-4907/15/5/833",
+  "valore": 2.23,
+  "verificato": "2026-12-27"
+ },
  "noce.D": {
   "cit": "English Walnut is a broadleaf deciduous tree that usually grows 40 to 60 feet tall and equally as wide",
   "lv": "calc",
