@@ -8,7 +8,7 @@
   const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const E = s => esc(s);
   const kg = x => nf(x, x < 10 ? 1 : 0) + " kg";
-  const LVT = { fonte: "da fonte", calc: "calcolato da fonte", verif: "da ricontrollare", eredit: "ereditato", ipotesi: "ipotesi", tuo: "tuo dato", seg: "segnaposto" };
+  const LVT = { fonte: "da fonte", calc: "calcolato da fonte", verif: "da ricontrollare", eredit: "ereditato", ipotesi: "ipotesi", tuo: "tuo dato", stima: "stima da archivio", seg: "segnaposto" };
   const SOLID = new Set(["fonte", "calc", "tuo"]);
 
   /* ---------- calcoli con intervallo ---------- */
@@ -84,7 +84,7 @@
     const s = F.soil, cl = texClass(s.sand, s.silt, s.clay), L = recs(F).filter(r => r.st === "cons");
     return `<p>Suolo di <b>${E(F.name)}</b>: ${E(TEX[cl] || cl)}, pH ${nf(s.ph, 1)}, sostanza organica ${nf(s.so, 1)}%, profondità utile ${nf(s.depth)} cm, drenaggio ${E(s.drain)} ${chip(s.lv || "seg")}.</p>`
       + (L.length ? `<p><b>Cosa conviene fare:</b></p><ul>${L.slice(0, 5).map(r => `<li><b>${E(ACT[r.id].n)}</b>: ${E(r.why[0])}</li>`).join("")}</ul>` : "<p>Non vedo interventi urgenti.</p>")
-      + note(s.lv === "tuo" ? "Dati tuoi (modificabili in <a href='#terreno' data-go='terreno'>Terreno</a>)." : "I valori del suolo sono stimati: in <a href='#terreno' data-go='terreno'>Terreno</a> puoi inserire i risultati di un'analisi vera per restringere l'incertezza.");
+      + note(s.lv === "tuo" ? "Dati tuoi (modificabili in <a href='#terreno' data-go='terreno'>Terreno</a>)." : s.lv === "stima" ? "Stima dall'archivio SoilGrids per il punto scelto, con una fascia che può essere larga: in <a href='#terreno' data-go='terreno'>Terreno</a> vedi la fascia e puoi inserire un'analisi vera." : "I valori del suolo sono stimati: in <a href='#terreno' data-go='terreno'>Terreno</a> puoi inserire i risultati di un'analisi vera per restringere l'incertezza.");
   };
   A.clima = F => {
     const C = climateOf(F.terr, 0, F.e), T = TERR[F.terr].n, mt = sum(C.t) / 12, pr = sum(C.p);

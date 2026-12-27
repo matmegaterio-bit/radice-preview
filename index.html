@@ -81,6 +81,7 @@ input[type=checkbox]{accent-color:var(--forest);width:16px;height:16px;margin:0}
 .lv-eredit{border:1.5px solid var(--ink-3);border-radius:50%}
 .lv-ipotesi{width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-bottom:8px solid var(--straw)}
 .lv-tuo{background:var(--forest);border-radius:2px}
+.lv-stima{border:1.5px solid var(--lake);border-radius:2px;background:linear-gradient(135deg,var(--lake) 50%,transparent 50%)}
 .lv-seg{border:1.5px dashed var(--straw);border-radius:1px}
 /* blocchi */
 .card{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r);padding:14px 16px;min-width:0}
@@ -438,6 +439,7 @@ const LV={
   eredit:{n:"Ereditato",d:"La varietà non ha un valore suo: usa quello della specie."},
   ipotesi:{n:"Ipotesi",d:"Stima con un'assunzione dichiarata, da sostituire con dati."},
   tuo:{n:"Tuo dato",d:"Inserito da te."},
+  stima:{n:"Stima da archivio",d:"Stimato per il punto da un archivio mondiale dei suoli (SoilGrids, 250 m), con fascia da–a. Un'analisi vera lo sostituisce."},
   seg:{n:"Segnaposto",d:"Numero provvisorio per provare l'interfaccia. Non usarlo per decidere."}
 };
 const lv=(k,t)=>`<i class="lv lv-${k}" title="${esc(LV[k].n+(t?" · "+t:""))}" role="img" aria-label="${esc(LV[k].n)}"></i>`;
@@ -461,6 +463,22 @@ function corrOf(F){const c=CLIM[F.terr];if(!c)return null;const b=c.corr||null,d
   if(!b&&Math.abs(dz)<50)return null;
   const g1=GRAD.a*dz/100,g2=GRAD.b*dz/100,u=b?0:1,lo=(b?b.lo-b.dT:-u)+Math.min(g1,g2)-GRAD.c*dz/100,hi=(b?b.hi-b.dT:u)+Math.max(g1,g2)-GRAD.c*dz/100;
   return {dT:(b?b.dT:0)+off,lo:(b?b.dT:0)+off+lo,hi:(b?b.dT:0)+off+hi,z:b?b.z:c.z0,zF:F.e!=null?+F.e:null,off,dz,base:!!b}}
+/* Suolo stimato dal punto (SoilGrids 2.0, ISRIC, griglia 250 m; Poggio et al. 2021, SOIL 7, 217–240): sabbia, argilla e pH(H2O) dei primi 30 cm
+   (media pesata dei 3 strati 0–5, 5–15, 15–30 cm) con fascia 5°–95° percentile dell'archivio. Parte solo quando l'utente preme il tasto: invia solo lat/lon del punto. */
+const SG_DEPTHS=[["0-5cm",5],["5-15cm",10],["15-30cm",15]],SG_PROPS=["clay","sand","silt","phh2o"];
+function sgUrl(lat,lon){return "https://rest.isric.org/soilgrids/v2.0/properties/query?lon="+(+lon).toFixed(4)+"&lat="+(+lat).toFixed(4)+SG_PROPS.map(p=>"&property="+p).join("")+SG_DEPTHS.map(d=>"&depth="+d[0]).join("")+"&value=Q0.05&value=mean&value=Q0.95"}
+/* Risposta JSON dell'archivio → {sand,clay,silt,ph,rng:{sand:[a,b],clay:[a,b],silt:[a,b],ph:[a,b]}} oppure null se mancano i dati (acqua, roccia, città). */
+function sgParse(j){const L=j&&j.properties&&j.properties.layers;if(!Array.isArray(L))return null;const o={};
+  for(const nm of SG_PROPS){const ly=L.find(x=>x&&x.name===nm);if(!ly||!Array.isArray(ly.depths))return null;
+    const df=ly.unit_measure&&+ly.unit_measure.d_factor>0?+ly.unit_measure.d_factor:1;let w=0,m=0,a=0,b=0;
+    for(const d of SG_DEPTHS){const x=ly.depths.find(q=>q&&q.label===d[0]),v=x&&x.values;if(!v)continue;const t=[v.mean,v["Q0.05"],v["Q0.95"]];if(!t.every(q=>typeof q==="number"&&isFinite(q)))continue;w+=d[1];m+=d[1]*t[0];a+=d[1]*t[1];b+=d[1]*t[2]}
+    if(w<15)return null;o[nm]=[m/w/df,a/w/df,b/w/df]}
+  const pc=t=>[Math.round(clamp(t[0],0,100)),[Math.round(clamp(t[1],0,100)),Math.round(clamp(t[2],0,100))]],ph=t=>[Math.round(clamp(t[0],4,9)*10)/10,[Math.round(clamp(t[1],3,10)*10)/10,Math.round(clamp(t[2],3,10)*10)/10]];
+  let [sand,rs]=pc(o.sand),[clay,rc]=pc(o.clay);const [,rl]=pc(o.silt),[p,rp]=ph(o.phh2o);
+  if(sand+clay>100){const k=100/(sand+clay);sand=Math.round(sand*k);clay=100-sand}
+  return {sand,clay,silt:100-sand-clay,ph:p,rng:{sand:rs,clay:rc,silt:rl,ph:rp}}}
+/* Applica la stima al terreno senza mai sovrascrivere un'analisi inserita dall'utente (lv "tuo"). */
+function sgApply(F,r,lat,lon){const s=F.soil;if(!s||s.lv==="tuo"||!r)return false;s.sand=r.sand;s.clay=r.clay;s.silt=r.silt;s.ph=r.ph;s.lv="stima";s.est=Object.assign({lat:+(+lat).toFixed(4),lon:+(+lon).toFixed(4)},r.rng);return true}
 /* Controllo di plausibilità del clima contro medie ufficiali già verificate in fonti.js (Piemonte 1991–2020, Imperia 2014–2024).
    Non corregge i numeri: li confronta e dice apertamente se non tornano. */
 function climaCheck(key,tMean,pSum){
@@ -894,12 +912,29 @@ function recs(F){const s=F.soil,cl=texClass(s.sand,s.silt,s.clay),C=climateOf(F.
   r("drenaggio",s.drain==="scarso"&&slope<5?"cons":"no",[s.drain==="scarso"?"L'acqua ristagna e il terreno è piano.":"Il drenaggio è sufficiente."]);
   r("nodig","poss",["Disturba meno la vita del suolo e chiede meno fatica."]);
   const o={cons:0,poss:1,no:2};return R.sort((a,b)=>o[a.st]-o[b.st])}
+const soilEy=s=>s.lv==="tuo"?`Il suolo · dati della tua analisi${lv("tuo")}`:s.lv==="stima"?`Il suolo · stimato dal punto sulla mappa${lv("stima","SoilGrids, con fascia")}`:`Il suolo · valori stimati (segnaposto)${lv("seg","valori di esempio")}`;
+/* Blocco «stima dal punto»: tasto (parte solo se premuto), cosa viene inviato, risultato con fascia. */
+function estBlock(F){const s=F.soil;if(s.lv==="tuo")return "";
+  if(F.lat==null||F.lon==null)return `<p class="note">Per far stimare il suolo all'app, scegli prima un punto sulla mappa (scheda «Dove»).</p>`;
+  const e=s.lv==="stima"&&s.est?s.est:null,r=a=>a?`${nf(a[0],a===e.ph?1:0)}–${nf(a[1],a===e.ph?1:0)}`:"",moved=e&&(Math.abs(e.lat-F.lat)>.0006||Math.abs(e.lon-F.lon)>.0006);
+  return `<div class="soilestbox"><button class="btn" type="button" data-sg="go">${e?"Aggiorna la stima dal punto":"Stima il suolo da questo punto"}</button>
+    <p class="note">Premendo, la posizione del punto (${nf(F.lat,4)} N, ${nf(F.lon,4)} E) va all'archivio mondiale dei suoli SoilGrids (ISRIC); nient'altro. Serve la connessione.</p>
+    ${e?`<p class="note"><b>Stima per il punto${moved?" (il punto è cambiato: premi «Aggiorna»)":""}</b> · media dei primi 30 cm, fascia dell'archivio (5°–95° percentile): sabbia ${nf(s.sand)}% (${r(e.sand)}), argilla ${nf(s.clay)}% (${r(e.clay)}), limo ${nf(s.silt)}% (${r(e.silt)}), pH ${nf(s.ph,1)} (${r(e.ph)}). Se la fascia è larga, l'archivio (maglia di 250 m) dice poco su questo campo: un'analisi vera la restringe. Se sposti i cursori, la stima diventa tua modifica.</p>`:""}</div>`}
+async function sgRun(F){const box=$("#soilest");if(!box||F.soil.lv==="tuo"||F.lat==null||F.lon==null)return;
+  const fail=t=>{if(box.isConnected)box.innerHTML=`<p class="note" role="status">${t} Il suolo resta com'è.</p>`+estBlock(F)};
+  box.innerHTML=`<p class="note" role="status">Chiedo i dati all'archivio…</p>`;
+  const ac=typeof AbortController==="function"?new AbortController():null,tm=setTimeout(()=>{if(ac)ac.abort()},15000);
+  try{const res=await fetch(sgUrl(F.lat,F.lon),ac?{signal:ac.signal}:{});if(!res.ok)throw new Error("http "+res.status);
+    const p=sgParse(await res.json());if(!p){fail("L'archivio non ha dati per questo punto (acqua, roccia o zona edificata).");return}
+    if(!sgApply(F,p,F.lat,F.lon))return;save();if(curF()===F)renderTerreno()}
+  catch(e){fail("Non sono riuscito a raggiungere l'archivio (connessione o servizio non disponibile).")}
+  finally{clearTimeout(tm)}}
 function renderTerreno(){const el=$("#pg-terreno"),F=curF();if(!F){el.innerHTML=emptyState();return}
   const T=TERR[F.terr],s=F.soil;
   el.innerHTML=`<div class="pagehead"><div><p class="eyebrow">Fase 2 · Terreno${F.ex?` <span class="chip ex">Esempio</span>`:""}</p><h2>${esc(F.name)}</h2><p>Che terreno è, cosa conviene fargli e se coltivare a terra o rialzato. Le scelte qui cambiano Progetta, Prevedi e Costi.</p>
     <div class="tags"><span class="chip">${esc(T.n)}</span>${F.e!=null?`<span class="chip">${nf(F.e)} m${lv("calc")}</span><span class="chip">Pendenza ${nf(F.slope)}%${lv("calc")}</span><span class="chip">Esposto a ${aspName(F.asp,F.slope)}${lv("calc")}</span>`:""}${F.sun?`<span class="chip">Sole a dicembre ${nf(F.sun[11],1)} h${lv("calc")}</span>`:""}</div></div></div>
   <div class="tg"><div class="tcol">
-    <div class="card"><p class="eyebrow">Il suolo · ${s.lv==="tuo"?"dati della tua analisi":"valori stimati (segnaposto)"}${lv(s.lv==="tuo"?"tuo":"seg",s.lv==="tuo"?"":"valori di esempio")}</p><div class="tri-wrap"><canvas id="tri" width="880" height="800" aria-label="Triangolo della tessitura: clicca per scegliere la composizione"></canvas>
+    <div class="card"><p class="eyebrow" id="soilEy">${soilEy(s)}</p><div id="soilest">${estBlock(F)}</div><div class="tri-wrap"><canvas id="tri" width="880" height="800" aria-label="Triangolo della tessitura: clicca per scegliere la composizione"></canvas>
       <div class="soilctl" id="soilctl">
         <div><p class="texname" id="texname"></p><p class="note" id="texnote" style="margin-top:3px"></p></div>
         <div class="sl"><label for="s-sand"><span>Sabbia</span><output id="o-sand"></output></label><input id="s-sand" type="range" min="0" max="100" step="1" value="${s.sand}" data-soil="sand"></div>
@@ -951,16 +986,18 @@ function renderRialzo(F){const box=$("#rzBox");if(!box)return;const z=F.rz,h=z.h
 function bindTerreno(){const el=$("#pg-terreno");
   el.addEventListener("input",ev=>{const t=ev.target,F=curF();if(!F)return;const k=t.dataset.soil;if(!k||t.type==="checkbox"||t.tagName==="SELECT")return;const s=F.soil;let v=+t.value;
     if(k==="sand"){s.sand=v;if(s.sand+s.clay>100){s.clay=100-s.sand;$("#s-clay").value=s.clay}}else if(k==="clay"){s.clay=v;if(s.sand+s.clay>100){s.sand=100-s.clay;$("#s-sand").value=s.sand}}else s[k]=v;
+    if(s.lv==="stima"&&["sand","clay","ph"].includes(k)){s.lv="seg";s.est=null;const ey=$("#soilEy"),eb=$("#soilest");if(ey)ey.innerHTML=soilEy(s);if(eb)eb.innerHTML=estBlock(F)}
     updateSoilOut(F);drawTriangle(F);save()});
   el.addEventListener("change",ev=>{const t=ev.target,F=curF();if(!F)return;
-    if(t.dataset.soil){const k=t.dataset.soil;if(k==="lv")F.soil.lv=t.checked?"tuo":"seg";else if(t.tagName==="SELECT")F.soil[k]=t.value;else if(k==="depth")F.soil.depth=clamp(+t.value||50,5,200);save();if(k==="lv")renderTerreno();else{renderRecs(F);renderRialzo(F);c3Suolo()}return}
+    if(t.dataset.soil){const k=t.dataset.soil;if(k==="lv"){F.soil.lv=t.checked?"tuo":"seg";F.soil.est=null}else if(t.tagName==="SELECT")F.soil[k]=t.value;else if(k==="depth")F.soil.depth=clamp(+t.value||50,5,200);save();if(k==="lv")renderTerreno();else{renderRecs(F);renderRialzo(F);c3Suolo()}return}
     if(t.dataset.act){F.act[t.dataset.act]=t.checked;save();renderRecs(F);return}
     if(t.id==="rz-w"){F.rz.w=clamp((+t.value||120)/100,.6,2);save();renderRialzo(F);return}
     if(t.id==="rz-p"){F.rz.p=clamp((+t.value||60)/100,.3,1.2);save();renderRialzo(F);return}
     if(t.id==="rz-ergo"){F.ergo=t.checked;save();renderRecs(F);renderRialzo(F)}});
-  el.addEventListener("click",ev=>{const F=curF();if(!F)return;const b=ev.target.closest("[data-rz]");if(b){F.rz[b.dataset.rz]=b.dataset.rz==="h"?+b.dataset.v:b.dataset.v;save();renderRialzo(F);return}
+  el.addEventListener("click",ev=>{const F=curF();if(!F)return;if(ev.target.closest("[data-sg]")){sgRun(F);return}const b=ev.target.closest("[data-rz]");if(b){F.rz[b.dataset.rz]=b.dataset.rz==="h"?+b.dataset.v:b.dataset.v;save();renderRialzo(F);return}
     if(ev.target.id==="tri"){const cv=ev.target,r=cv.getBoundingClientRect(),G=triGeom(cv),X=(ev.clientX-r.left)*G.W/r.width,Y=(ev.clientY-r.top)*G.H/r.height,cl=(G.A[1]-Y)/G.th*100,si=(X-G.A[0]-cl/100*(G.C[0]-G.A[0]))/G.side*100,sa=100-si-cl;if(cl<0||si<0||sa<0)return;
-      F.soil.clay=Math.round(cl);F.soil.sand=Math.round(sa);F.soil.silt=100-F.soil.sand-F.soil.clay;$("#s-sand").value=F.soil.sand;$("#s-clay").value=F.soil.clay;updateSoilOut(F);drawTriangle(F);renderRecs(F);save()}})}
+      F.soil.clay=Math.round(cl);F.soil.sand=Math.round(sa);F.soil.silt=100-F.soil.sand-F.soil.clay;$("#s-sand").value=F.soil.sand;$("#s-clay").value=F.soil.clay;
+      if(F.soil.lv==="stima"){F.soil.lv="seg";F.soil.est=null;const ey=$("#soilEy"),eb=$("#soilest");if(ey)ey.innerHTML=soilEy(F.soil);if(eb)eb.innerHTML=estBlock(F)}updateSoilOut(F);drawTriangle(F);renderRecs(F);save()}})}
 
 /* =====================================================================
    3 · PROGETTA
@@ -1386,20 +1423,20 @@ function bindCosti(){const el=$("#pg-costi");el.addEventListener("change",ev=>{c
    Chiavi: "specie.param", "specie.varietà.param", "irr.metodo.variante.eff" (efficienza). */
 const PN={sp:"Distanza sulla fila",rw:"Distanza tra le file",cyc:"Mesi in campo",hv:"Raccolta",y:"Resa per m²",yt:"Resa per pianta",kc:"Coefficiente colturale (Kc)",hr:"Ore per m²",hrt:"Ore per pianta",tmin:"Temperatura minima tollerata",ph:"pH",ch:"Ore di freddo",bear:"Anni al primo raccolto",full:"Anni a regime",life:"Durata",H:"Altezza",D:"Chioma",self:"Autofertile",fl:"Fioritura",cost:"Costo piantina",os:"Sensibilità all'ombra",per:"Vita in aiuola",eff:"Efficienza",rsn:"Portinnesto nanizzante (rapporto taglia)"};
 function fontiName(key){const L=window.RADICE_SCENARI&&RADICE_SCENARI.labelOf(key);if(L)return L;const p=key.split("."),s=SP[p[0]];if(p[0]==="costi"&&UC[p[1]])return "Costo: "+UC[p[1]].n;if(p[0]==="irr"&&IRR[p[1]]){const m=IRR[p[1]],v=m.vars[p[2]];return m.n+(v?" – "+v.n:"")+": "+(PN[p[3]||"eff"]||p[3]||"eff")}if(!s)return key;const vr=p.length===3?s.vars[p[1]]:null;return s.n+(vr?" "+vr.n:"")+": "+(PN[p[p.length-1]]||p[p.length-1])}
-function levelCounts(){const c={fonte:0,calc:0,verif:0,eredit:0,ipotesi:0,tuo:0,seg:0};
+function levelCounts(){const c={fonte:0,calc:0,verif:0,eredit:0,ipotesi:0,tuo:0,stima:0,seg:0};
   for(const s of Object.values(SP)){const keys=Object.keys(s.par);for(const k of keys)c[srcLv(s.id+"."+k)]++;for(const [vid,v] of Object.entries(s.vars)){const ov=Object.keys(v.p||{});for(const k of ov)c[srcLv(s.id+"."+vid+"."+k)]++;c.eredit+=keys.length-ov.length}}
   for(const [mid,m] of Object.entries(IRR))for(const vid of Object.keys(m.vars))c[srcLv("irr."+mid+"."+vid+".eff")]++;
   if(window.RADICE_SCENARI)for(const k of Object.keys(FO()))if(RADICE_SCENARI.labelOf(k))c[srcLv(k)]++;
   for(const k of Object.keys(UC))S.uc[k]!=null?c.tuo++:c[srcLv("costi."+k)]++;
   c.verif+=Object.keys(CLIM).length*36;c.calc+=Object.keys(CLIM).length*24;c.ipotesi+=Object.keys(CLIM).length*24;
   c.calc+=S.fields.filter(f=>f.e!=null).length*16;
-  for(const f of S.fields)f.soil.lv==="tuo"?c.tuo+=7:c.seg+=7;
+  for(const f of S.fields)c[f.soil.lv==="tuo"?"tuo":f.soil.lv==="stima"?"stima":"seg"]+=7;
   return c}
 function registryCard(){const F=FO(),ks=Object.keys(F).sort((x,y)=>fontiName(x).localeCompare(fontiName(y),"it"));
   if(!ks.length)return `<div class="card"><p class="eyebrow">Registro delle fonti</p><p class="note" style="margin:0">Nessun dato verificato ancora.</p></div>`;
   const safe=u=>/^https?:\/\//.test(u||"")?u:"";
   return `<div class="card"><p class="eyebrow">Registro delle fonti · ${nf(ks.length)} dati verificati</p><ul class="srcl">${ks.map(k=>{const f=F[k],u=safe(f.url);return `<li>${lv(LV[f.lv]?f.lv:"seg")} <b>${esc(fontiName(k))}</b><br><span class="dim">«${esc(f.cit||"")}»</span><br><span class="dim">${esc(f.ref||"")}${f.punto?" · "+esc(f.punto):""}${f.verificato?" · verificato il "+esc(f.verificato):" · non ancora verificato"}</span>${u?` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">fonte</a>`:""}${f.nota?`<br><span class="note">${esc(f.nota)}</span>`:""}</li>`}).join("")}</ul></div>`}
-function renderQuality(){const V=validate(),c=levelCounts(),tot=sum(Object.values(c)),col={fonte:"var(--ok)",calc:"var(--lake)",verif:"color-mix(in srgb,var(--lake) 50%,var(--sheet))",eredit:"var(--ink-3)",ipotesi:"var(--straw)",tuo:"var(--forest)",seg:"var(--straw-soft)"};
+function renderQuality(){const V=validate(),c=levelCounts(),tot=sum(Object.values(c)),col={fonte:"var(--ok)",calc:"var(--lake)",verif:"color-mix(in srgb,var(--lake) 50%,var(--sheet))",eredit:"var(--ink-3)",ipotesi:"var(--straw)",tuo:"var(--forest)",stima:"color-mix(in srgb,var(--lake) 60%,var(--sheet))",seg:"var(--straw-soft)"};
   $("#drawer").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Qualità dei dati</h2><button class="btn ic" type="button" id="qClose" aria-label="Chiudi">×</button></div>
   <p class="muted" style="margin:0">Ogni numero di Radice porta con sé da dove viene. ${nf(c.fonte+c.calc)} dati su ${nf(tot)} sono da fonte diretta o calcolati (quelli del catalogo con fonte sono elencati nel registro qui sotto); i segnaposto sono ${nf(c.seg)} e non vanno usati per decidere: le prossime fasi li sostituiscono con dati verificati, un pezzo alla volta.</p>
   <div><div class="qbar">${Object.entries(c).filter(([,v])=>v>0).map(([k,v])=>`<span style="width:${(v/tot*100).toFixed(2)}%;background:${col[k]}" title="${LV[k].n}: ${v}"></span>`).join("")}</div>
@@ -1414,6 +1451,7 @@ function renderQuality(){const V=validate(),c=levelCounts(),tot=sum(Object.value
     <li>Evapotraspirazione: formula di Hargreaves (FAO-56) dai dati climatici.</li>
     <li>Gelate tardive e ore di freddo: modello semplice sulle temperature mensili <i class="lv lv-ipotesi"></i>.</li>
     <li>Tessitura del suolo: classi del triangolo USDA.</li>
+    <li>Suolo stimato dal punto (solo se premi il tasto in «Terreno»): SoilGrids 2.0, ISRIC, maglia di 250 m, media dei primi 30 cm con fascia 5°–95° percentile (Poggio et al. 2021, SOIL 7, 217–240) <i class="lv lv-stima"></i>. Al servizio va solo la posizione del punto.</li>
     <li>Colture, varietà, rese, irrigazione, costi: i valori con fonte sono nel registro qui sotto; tutti gli altri sono segnaposto <i class="lv lv-seg"></i>. I nomi di specie e varietà sono reali.</li></ul></div>
   ${registryCard()}
   <div class="card"><p class="eyebrow">Idee per dopo</p><p class="note" style="margin:0">${LATER.map(esc).join(" · ")}</p></div>
