@@ -34,6 +34,9 @@
   }
   const chip = (lv) => `<i class="lv lv-${lv}" title="${E(LVT[lv] || lv)}"></i>`;
   const note = t => `<p class="as-n">${t}</p>`;
+  const phBand = F => typeof soilBandOf === "function" ? soilBandOf(F) : null;
+  const estBand = (s, k, d, u) => s && s.lv === "stima" && s.est && Array.isArray(s.est[k]) && s.est[k].length >= 2 && Number.isFinite(+s.est[k][0]) && Number.isFinite(+s.est[k][1]) ? ` (${nf(s.est[k][0], d)}–${nf(s.est[k][1], d)}${u || ""})` : "";
+  const soilInfo = F => window.RADICE_MODULI ? RADICE_MODULI.calcSuolo(F, RADICE_MODULI.fieldData(F.id).suolo) : null;
 
   /*GUIDA-INIZIO (testato da materiali/test_assistente_guida_js.py: solo testi fissi, nessun dato del terreno)*/
   const goA = (p, n) => `<a href="#${p}" data-go="${p}">${n}</a>`;
@@ -85,30 +88,46 @@
   const A = {};
   A.aiuto = () => `<p>Posso rispondere, per il terreno attivo, su: <b>cosa coltivare</b>, <b>cosa fare questo mese</b>, <b>come ottimizzare tutto</b>, <b>quanto raccolgo</b>, <b>acqua</b>, <b>costi</b>, <b>rischi</b>, <b>suolo e cosa migliorare</b>, <b>clima</b>, <b>di quali numeri fidarmi</b>, <b>come leggere la fascia e i simboli</b>, <b>come cambiare i dati</b>, <b>dove vedere</b> una cosa, oppure su una coltura (es. «pomodoro», «ciliegio»).</p>`;
   A.coltivare = F => {
-    const L = suited(F), ok = L.filter(x => x.ok), no = L.filter(x => !x.ok), T = TERR[F.terr].n;
+    const L = suited(F), ok = L.filter(x => x.ok), no = L.filter(x => !x.ok), T = TERR[F.terr].n, sb = phBand(F);
     const nm = a => a.map(x => x.s.n.toLowerCase()).join(", ");
     const orto = ok.filter(x => !x.s.par.yt), alb = ok.filter(x => x.s.par.yt);
     return `<p>A <b>${E(T)}</b> reggono bene il clima e il pH del terreno <b>${ok.length}</b> colture su ${L.length}:</p>`
       + (orto.length ? `<p>${E(nm(orto))}.</p>` : "")
       + (alb.length ? `<p><b>Alberi e arbusti:</b> ${E(nm(alb))}.</p>` : "")
       + (no.length ? `<p><b>Da evitare o proteggere</b> (${no.length}):</p><ul>${no.slice(0, 8).map(x => `<li>${E(x.s.n)}: ${E(x.why.join("; "))}</li>`).join("")}</ul>` : "")
-      + note("Verifica fatta su temperatura minima, ore di freddo e pH. Le soglie di molte colture sono ancora segnaposto: vedi «Di quali numeri mi fido?».");
+      + note(`Verifica fatta su temperatura minima, ore di freddo e pH.${sb ? ` Il confronto usa il pH centrale (${nf(effPh(F), 1)}); la fascia stimata da SoilGrids è ${nf(sb[0], 1)}–${nf(sb[1], 1)}, quindi un'analisi vera restringe l'incertezza.` : ""} Le soglie di molte colture sono ancora segnaposto: vedi «Di quali numeri mi fido?».`);
   };
   A.raccolto = F => {
     if (!F.beds.length && !F.trees.length) return "<p>Su questo terreno non hai ancora messo aiuole o alberi: vai in <a href='#progetta' data-go='progetta'>Progetta</a> e il raccolto si calcola da solo.</p>";
-    const Y = annate(F), lo = Y.sfav.lo, hi = Y.fav.hi, c = Y.media.kg;
-    const top = Y.media.rows.slice().sort((a, b) => b.kg - a.kg).slice(0, 4);
+    const Y = annate(F), m = Y.media, lo = Math.min(Y.sfav.lo, m.lo, Y.fav.lo), hi = Math.max(Y.sfav.hi, m.hi, Y.fav.hi), c = m.kg;
+    const rows = m.rows.map((r, i) => {
+      const s = Y.sfav.rows[i] || r, f = Y.fav.rows[i] || r;
+      return Object.assign({}, r, { loA: Math.min(s.lo, r.lo, f.lo), hiA: Math.max(s.hi, r.hi, f.hi) });
+    });
+    const top = rows.sort((a, b) => b.kg - a.kg).slice(0, 4);
+    const extra = [];
+    if (m.tPm) extra.push(`l'incertezza di quota (±${nf(m.tPm, 1)} °C${m.nTBand ? `, allarga ${m.nTBand} colture` : ""})`);
+    if (m.sPh) extra.push(`la fascia pH del suolo stimato (${nf(m.sPh[0], 1)}–${nf(m.sPh[1], 1)}${m.nSBand ? `, allarga ${m.nSBand} colture` : ""})`);
+    if (m.nCBand) extra.push(`quota e suolo insieme (+${m.nCBand})`);
     return `<p>Raccolto stimato all'anno ${S.opt.year}: <b>${kg(c)}</b>, probabile tra <b>${kg(lo)}</b> e <b>${kg(hi)}</b>.</p>`
-      + `<ul>${top.map(r => `<li>${E(r.label)}: ${kg(r.kg)} (${kg(r.lo)}–${kg(r.hi)}) ${chip(r.yLv || "seg")}</li>`).join("")}</ul>`
-      + note(`L'intervallo unisce annata sfavorevole/favorevole e intervalli delle fonti (${Y.media.nRangeFonte}/${Y.media.rows.length} colture con intervallo da fonte, le altre con forchetta ipotetica). In «Prevedi → Sperimenta», inserendo i tuoi raccolti reali l'intervallo si restringe.`);
+      + `<ul>${top.map(r => `<li>${E(r.label)}: ${kg(r.kg)} (${kg(r.loA)}–${kg(r.hiA)}) ${chip(r.yLv || "seg")}</li>`).join("")}</ul>`
+      + note(`L'intervallo unisce annata sfavorevole/favorevole, intervalli delle fonti (${m.nRangeFonte}/${m.rows.length} colture con intervallo da fonte, le altre con forchetta ipotetica)${extra.length ? " e " + extra.join(", ") : ""}. In «Prevedi → Sperimenta», inserendo i tuoi raccolti reali l'intervallo si restringe.`);
   };
   A.acqua = F => {
     const Y = annate(F), a = Y.media;
     if (!a.waterTot) return "<p>Con la progettazione attuale non risulta acqua da irrigare (o non hai colture irrigate).</p>";
+    const wEnv = window.RADICE_MODULI ? RADICE_MODULI.calcPlausibilita(F, a, RADICE_MODULI.fieldData(F.id)).waterEnv : null;
+    const hasEnv = !!(wEnv && wEnv.allAvailable);
+    const wLo = hasEnv ? wEnv.minM3 : Math.min(Y.fav.waterTot, a.waterTot, Y.sfav.waterTot);
+    const wHi = hasEnv ? wEnv.maxM3 : Math.max(Y.fav.waterTot, a.waterTot, Y.sfav.waterTot);
     const peak = a.water.indexOf(Math.max(...a.water));
-    return `<p>Acqua d'irrigazione: circa <b>${nf(a.waterTot, 1)} m³</b> all'anno, probabile tra <b>${nf(Y.fav.waterTot, 1)}</b> (annata piovosa) e <b>${nf(Y.sfav.waterTot, 1)} m³</b> (annata secca).</p><p>Il mese di punta è <b>${MNL[peak]}</b> (${nf(a.water[peak], 1)} m³).</p>`
+    const cs = soilInfo(F), awc = cs && cs.awcMm
+      ? `<p>Acqua utile trattenuta dal suolo (primi ${nf(cs.rootCm)} cm): circa <b>${nf(cs.awcMm[0])}–${nf(cs.awcMm[1])} mm</b> ${chip("calc")}${cs.awcEstWidened ? ` (con fascia SoilGrids: <b>${nf(cs.awcEstMm[0])}–${nf(cs.awcEstMm[1])} mm</b>)` : ""}.</p>`
+      : "";
+    return `<p>Acqua d'irrigazione: circa <b>${nf(a.waterTot, 1)} m³</b> all'anno, probabile tra <b>${nf(wLo, 1)}</b> (anno umido) e <b>${nf(wHi, 1)} m³</b> (anno secco)${hasEnv ? " " + chip("calc") : ""}.</p><p>Il mese di punta è <b>${MNL[peak]}</b> (${nf(a.water[peak], 1)} m³).</p>`
+      + awc
       + (a.manoTot > 0 ? `<p>${nf(a.manoTot, 1)} m³ vanno a mano: sono ore di lavoro in più.</p>` : "")
-      + note("Calcolo da evapotraspirazione (Hargreaves), pioggia mensile e coefficienti colturali FAO-56. Il clima dei 3 terreni è ancora da ricontrollare.");
+      + note(`Calcolo da evapotraspirazione (Hargreaves), pioggia mensile e coefficienti colturali FAO-56${hasEnv ? ", con scostamenti umido–secco ARPA/ARPAL" : ""}. Le serie climatiche di partenza dei 3 terreni sono ancora da ricontrollare.`);
   };
   A.costi = F => {
     const R = forecast(F, S.opt), it = costItems(F, R), invL = it.filter(i => i.g === "inv"), annL = it.filter(i => i.g === "ann");
@@ -127,10 +146,17 @@
     return `<p>I rischi più importanti per <b>${E(F.name)}</b>:</p><ul>${L.slice(0, 5).map(r => `<li><b>${E(r.t)}</b> (${E(r.lv)}): ${E(r.d)}</li>`).join("")}</ul>` + note((L.length > 5 ? `Altri ${L.length - 5} in «Prevedi». ` : "") + "Molti sono ipotesi, non misure.");
   };
   A.suolo = F => {
-    const s = F.soil, cl = texClass(s.sand, s.silt, s.clay), L = recs(F).filter(r => r.st === "cons");
-    return `<p>Suolo di <b>${E(F.name)}</b>: ${E(TEX[cl] || cl)}, pH ${nf(s.ph, 1)}, sostanza organica ${nf(s.so, 1)}%, profondità utile ${nf(s.depth)} cm, drenaggio ${E(s.drain)} ${chip(s.lv || "seg")}.</p>`
+    const s = F.soil, cl = texClass(s.sand, s.silt, s.clay), L = recs(F).filter(r => r.st === "cons"), cs = soilInfo(F);
+    const texDet = s.lv === "stima" && s.est
+      ? ` (sabbia ${nf(s.sand)}%${estBand(s, "sand", 0, "%")}, argilla ${nf(s.clay)}%${estBand(s, "clay", 0, "%")}, limo ${nf(s.silt)}%${estBand(s, "silt", 0, "%")})`
+      : "";
+    const awc = cs && cs.awcMm
+      ? `<p>Acqua utile trattenuta nei primi ${nf(cs.rootCm)} cm: <b>${nf(cs.awcMm[0])}–${nf(cs.awcMm[1])} mm</b> ${chip("calc")}${cs.awcEstWidened ? ` (con fascia SoilGrids: <b>${nf(cs.awcEstMm[0])}–${nf(cs.awcEstMm[1])} mm</b>)` : ""}.</p>`
+      : "";
+    return `<p>Suolo di <b>${E(F.name)}</b>: ${E(TEX[cl] || cl)}${E(texDet)}, pH ${nf(s.ph, 1)}${E(estBand(s, "ph", 1))}, sostanza organica ${nf(s.so, 1)}%${E(estBand(s, "so", 1, "%"))}, profondità utile ${nf(s.depth)} cm, drenaggio ${E(s.drain)} ${chip(s.lv || "seg")}.</p>`
+      + awc
       + (L.length ? `<p><b>Cosa conviene fare:</b></p><ul>${L.slice(0, 5).map(r => `<li><b>${E(ACT[r.id].n)}</b>: ${E(r.why[0])}</li>`).join("")}</ul>` : "<p>Non vedo interventi urgenti.</p>")
-      + note(s.lv === "tuo" ? "Dati tuoi (modificabili in <a href='#terreno' data-go='terreno'>Terreno</a>)." : s.lv === "stima" ? "Stima dall'archivio SoilGrids per il punto scelto, con una fascia che può essere larga: in <a href='#terreno' data-go='terreno'>Terreno</a> vedi la fascia e puoi inserire un'analisi vera." : "I valori del suolo sono stimati: in <a href='#terreno' data-go='terreno'>Terreno</a> puoi inserire i risultati di un'analisi vera per restringere l'incertezza.");
+      + note(s.lv === "tuo" ? "Dati tuoi (modificabili in <a href='#terreno' data-go='terreno'>Terreno</a>)." : s.lv === "stima" ? "Stima dall'archivio SoilGrids (fascia 5°–95° percentile): il pH stimato entra già nell'intervallo del raccolto in «Prevedi» e sabbia/argilla allargano l'acqua trattenuta (AWC). In <a href='#terreno' data-go='terreno'>Terreno</a> puoi inserire un'analisi vera per restringere l'incertezza." : "I valori del suolo sono stimati: in <a href='#terreno' data-go='terreno'>Terreno</a> puoi inserire i risultati di un'analisi vera per restringere l'incertezza.");
   };
   A.clima = F => {
     const C = climateOf(F.terr, 0, F.e), T = TERR[F.terr].n, mt = sum(C.t) / 12, pr = sum(C.p);
@@ -173,7 +199,13 @@
   };
   A.ottimizza = F => {
     const R = forecast(F, S.opt), pts = [];
-    if (F.soil.lv !== "tuo") pts.push(`<b>Suolo:</b> fai un'analisi reale e inseriscila in <a href="#terreno" data-go="terreno">Terreno</a> (oggi il suolo è stimato).`);
+    if (F.soil.lv !== "tuo") {
+      const an = FO()["costi.analisi"], anTxt = an && an.verificato && Array.isArray(an.range) ? ` (${nf(an.range[0])}–${nf(an.range[1])} € in Piemonte)` : "";
+      const stDet = F.soil.lv === "stima" && F.soil.est
+        ? `oggi è una stima da archivio con fascia larga${estBand(F.soil, "ph", 1) ? `, pH${estBand(F.soil, "ph", 1)}` : ""}${estBand(F.soil, "clay", 0, "%") ? `, argilla${estBand(F.soil, "clay", 0, "%")}` : ""}`
+        : "oggi il suolo è stimato";
+      pts.push(`<b>Suolo:</b> fai un'analisi reale${E(anTxt)} e inseriscila in <a href="#terreno" data-go="terreno">Terreno</a> (${E(stDet)}).`);
+    }
     recs(F).filter(r => r.st === "cons").slice(0, 2).forEach(r => pts.push(`<b>Suolo (${E(ACT[r.id].n)}):</b> ${E(r.why[0])}`));
     if (R.manoTot > 0) pts.push(`<b>Acqua:</b> ${nf(R.manoTot, 1)} m³ sono dati a mano; passare a goccia (efficienza 90% FAO) taglia acqua e ore di lavoro.`);
     const noMulch = F.beds.filter(b => !b.mulch || b.mulch === "none").length;
@@ -199,8 +231,11 @@
     if (dep && dep.valore != null) L.push(`<li>Profondità radici: <b>≥ ${nf(dep.valore)} cm</b> ${chip(dep.lv || "calc")}${dep.range ? ` <span class="as-n">(fonte: ${E(fmtR(dep.range))} cm)</span>` : ""}</li>`);
     if (P("tmin") != null) L.push(row("Temperatura minima tollerata", nf(P("tmin"), 1) + " °C", "tmin"));
     if (P("ch")) L.push(row("Ore di freddo", nf(P("ch")), "ch"));
-    const fit = suited(F).find(x => x.s.id === s.id), T = TERR[F.terr].n;
-    return `<p><b>${E(s.n)}</b> <i>${E(s.lat)}</i></p><ul>${L.join("")}</ul><p>A <b>${E(T)}</b>: ${fit.ok ? "il clima e il pH vanno bene" : "attenzione, " + E(fit.why.join("; "))}.</p>` + note("Il pallino dice quanto fidarti di ogni numero.");
+    const fit = suited(F).find(x => x.s.id === s.id), T = TERR[F.terr].n, sb = phBand(F), rPh = P("ph");
+    const phWide = sb && rPh && (sb[0] < rPh[0] - .3 || sb[1] > rPh[1] + .3)
+      ? ` (attenzione: la fascia del pH stimato ${nf(sb[0], 1)}–${nf(sb[1], 1)} esce dall'ideale ${nf(rPh[0], 1)}–${nf(rPh[1], 1)}, quindi la resa in «Prevedi» ha una fascia più larga senza analisi)`
+      : "";
+    return `<p><b>${E(s.n)}</b> <i>${E(s.lat)}</i></p><ul>${L.join("")}</ul><p>A <b>${E(T)}</b>: ${fit.ok ? "il clima e il pH vanno bene" : "attenzione, " + E(fit.why.join("; "))}${E(phWide)}.</p>` + note("Il pallino dice quanto fidarti di ogni numero.");
   };
 
   function risposta(q) {

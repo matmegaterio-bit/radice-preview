@@ -169,6 +169,38 @@ window.RADICE_MODULI = (function () {
     return "franco";
   }
 
+  function soilEstAwcRange(F) {
+    var s = F && F.soil;
+    if (!s || s.lv !== "stima" || !s.est || !Array.isArray(s.est.sand) || !Array.isArray(s.est.clay)) return null;
+    var sLo = +s.est.sand[0], sHi = +s.est.sand[1], cLo = +s.est.clay[0], cHi = +s.est.clay[1];
+    if (!Number.isFinite(sLo) || !Number.isFinite(sHi) || !Number.isFinite(cLo) || !Number.isFinite(cHi)) return null;
+    if (sLo < 0 || sHi > 100 || sLo > sHi || cLo < 0 || cHi > 100 || cLo > cHi || sLo + cLo > 100) return null;
+    var keys = {};
+    keys[texKeyForAwc(s.sand, s.silt, s.clay)] = true;
+    if (cHi >= 35 && sLo + Math.max(cLo, 35) <= 100) keys.argilloso = true;
+    if (sHi >= 70 && cLo < 15 && Math.max(sLo, 70) + cLo <= 100) keys.sabbioso = true;
+    if ((sHi >= 52 && sLo < 70 && cLo < 20 && Math.max(sLo, 52) + cLo <= 100) ||
+        (sHi >= 70 && cHi >= 15 && cLo < 20 && Math.max(sLo, 70) + Math.max(cLo, 15) <= 100)) keys.franco_sabbioso = true;
+    if ((sLo < 52 && cLo < 35 && sLo + cLo <= 100) ||
+        (sHi >= 52 && cHi >= 20 && cLo < 35 && Math.max(sLo, 52) + Math.max(cLo, 20) <= 100)) keys.franco = true;
+    var lo = Infinity, hi = -Infinity, found = [];
+    Object.keys(keys).forEach(function (k) {
+      var r = fv("suolo.awc_" + k + "_mm_m");
+      if (Array.isArray(r) && r.length >= 2) {
+        lo = Math.min(lo, +r[0]);
+        hi = Math.max(hi, +r[1]);
+        found.push(k);
+      }
+    });
+    return found.length && Number.isFinite(lo) && Number.isFinite(hi) ? { range: [lo, hi], keys: found } : null;
+  }
+
+  function soilEstPh(s) {
+    if (!s || s.lv !== "stima" || !s.est || !Array.isArray(s.est.ph) || s.est.ph.length < 2) return null;
+    var a = +s.est.ph[0], b = +s.est.ph[1];
+    return Number.isFinite(a) && Number.isFinite(b) && a < b ? [a, b] : null;
+  }
+
   function texKeyForAmend(sand, silt, clay) {
     if (clay >= 35) return "argilloso";
     if (sand >= 52 && clay < 20) return "sabbioso";
@@ -187,6 +219,10 @@ window.RADICE_MODULI = (function () {
     var awcMm = Array.isArray(awcRange)
       ? [awcRange[0] * rootM, awcRange[1] * rootM]
       : null;
+    var awcEst = soilEstAwcRange(F);
+    var awcEstMm = awcEst ? [awcEst.range[0] * rootM, awcEst.range[1] * rootM] : null;
+    var awcEstWidened = !!(awcEstMm && awcMm && (awcEstMm[0] < awcMm[0] - 0.5 || awcEstMm[1] > awcMm[1] + 0.5));
+    var estPh = soilEstPh(s);
 
     var phOpt = fv("suolo.ph_orto_ottimale");
     var targetPh = Number.isFinite(+o.targetPh) && +o.targetPh >= 4 && +o.targetPh <= 8.5
@@ -289,6 +325,9 @@ window.RADICE_MODULI = (function () {
       awcKey: awcKey,
       awcRange: awcRange,
       awcMm: awcMm,
+      awcEstMm: awcEstMm,
+      awcEstWidened: awcEstWidened,
+      estPh: estPh,
       phOpt: phOpt,
       amendTex: amendTex,
       bedArea: bedArea,
@@ -867,11 +906,17 @@ window.RADICE_MODULI = (function () {
       : (sp && sp.par && Array.isArray(sp.par.ph) ? sp.par.ph : phRefGen);
     var phIsVer = Array.isArray(phVer);
     var phStatus = "mid", phLabel = "Da verificare", phAction = "Verifica il pH con un'analisi del suolo.";
+    var estPh = soilEstPh(s);
     if (Array.isArray(phRange)) {
       var suoloMid = calcSuolo(F, Object.assign({}, o, { targetPh: (phRange[0] + phRange[1]) / 2 }));
       if (phEff >= phRange[0] && phEff <= phRange[1]) {
-        phStatus = "good"; phLabel = "OK";
-        phAction = "Nessuna correzione necessaria.";
+        if (estPh && (estPh[0] < phRange[0] - 0.3 || estPh[1] > phRange[1] + 0.3)) {
+          phStatus = "mid"; phLabel = "Incerto (stima)";
+          phAction = "Il pH centrale è in fascia, ma la stima SoilGrids (" + nf(estPh[0], 1) + "–" + nf(estPh[1], 1) + ") è molto larga: fai un'analisi prima di decidere.";
+        } else {
+          phStatus = "good"; phLabel = "OK";
+          phAction = "Nessuna correzione necessaria.";
+        }
       } else if (phEff >= phRange[0] - 0.3 && phEff <= phRange[1] + 0.3) {
         phStatus = "mid"; phLabel = "Al limite";
         phAction = phEff < phRange[0]
@@ -923,7 +968,8 @@ window.RADICE_MODULI = (function () {
       : (somMax != null
           ? "≤ " + nf(somMax, 0) + "%" + badge("suolo.som_max_perc") + ' <span class="dim">(soglia min. coltura non verificata)</span>'
           : '<span class="dim">Non ancora verificato</span>');
-    var somCurTxt = nf(s.so, 1) + "%" + (s.lv === "tuo" ? tuoBadge() : "");
+    var estSo = s.lv === "stima" && s.est && Array.isArray(s.est.so) && s.est.so.length >= 2 && Number.isFinite(+s.est.so[0]) && Number.isFinite(+s.est.so[1]) ? [+s.est.so[0], +s.est.so[1]] : null;
+    var somCurTxt = nf(s.so, 1) + "%" + (s.lv === "tuo" ? tuoBadge() : "") + (estSo ? ' <span class="dim">(fascia ' + nf(estSo[0], 1) + "–" + nf(estSo[1], 1) + "%)</span>" : "");
     var somStatus = "good", somLabel = "OK", somAction = "Mantieni con compost o pacciamatura organica.";
     if (somMax != null && s.so > somMax) {
       somStatus = "bad"; somLabel = "Fuori fascia";
@@ -942,7 +988,7 @@ window.RADICE_MODULI = (function () {
     var depIdealTxt = depSpec != null
       ? "≥ " + nf(depSpec, 0) + " cm" + badge(depSpecKey)
       : '<span class="dim">Non ancora verificato</span>';
-    var depCurTxt = nf(s.depth, 0) + " cm" + (suoloBase.awcMm ? ' <span class="dim">(AWC ' + nf(suoloBase.awcMm[0], 0) + "–" + nf(suoloBase.awcMm[1], 0) + " mm)</span>" : "");
+    var depCurTxt = nf(s.depth, 0) + " cm" + (suoloBase.awcMm ? ' <span class="dim">(AWC ' + nf(suoloBase.awcMm[0], 0) + "–" + nf(suoloBase.awcMm[1], 0) + " mm" + (suoloBase.awcEstWidened ? "; stima SoilGrids " + nf(suoloBase.awcEstMm[0], 0) + "–" + nf(suoloBase.awcEstMm[1], 0) + " mm" : "") + ")</span>" : "");
     var depStatus = "mid", depLabel = "Non verificato", depAction = "Dato specifico coltura non ancora verificato in fonte.";
     if (depSpec != null) {
       if (s.depth >= depSpec) { depStatus = "good"; depLabel = "OK"; depAction = "Profondità sufficiente per le radici."; }
@@ -962,7 +1008,7 @@ window.RADICE_MODULI = (function () {
           ideal: Array.isArray(phRange)
             ? nf(phRange[0], 1) + "–" + nf(phRange[1], 1) + (phIsVer ? badge(phKey) : badge(phKey, "seg", "valore segnaposto"))
             : '<span class="dim">Non ancora verificato</span>',
-          current: nf(phEff, 1) + (Math.abs(phEff - s.ph) > 0.01 ? ' <span class="dim">(da ' + nf(s.ph, 1) + ")</span>" : ""),
+          current: nf(phEff, 1) + (Math.abs(phEff - s.ph) > 0.01 ? ' <span class="dim">(da ' + nf(s.ph, 1) + ")</span>" : "") + (estPh ? ' <span class="dim">(stima ' + nf(estPh[0], 1) + "–" + nf(estPh[1], 1) + ")</span>" : ""),
           status: phStatus,
           label: phLabel,
           action: phAction
@@ -1148,7 +1194,8 @@ window.RADICE_MODULI = (function () {
   function renderSuoloHTML(F, fd) {
     var r = calcSuolo(F, fd.suolo);
     var awcTxt = r.awcMm
-      ? nf(r.awcMm[0], 0) + "–" + nf(r.awcMm[1], 0) + " mm (" + nf(r.awcMm[0], 0) + "–" + nf(r.awcMm[1], 0) + " L/m²)" + badge(r.awcKey)
+      ? nf(r.awcMm[0], 0) + "–" + nf(r.awcMm[1], 0) + " mm (" + nf(r.awcMm[0], 0) + "–" + nf(r.awcMm[1], 0) + " L/m²)" + badge(r.awcKey) +
+        (r.awcEstWidened ? '<br><small class="dim">con fascia SoilGrids: ' + nf(r.awcEstMm[0], 0) + "–" + nf(r.awcEstMm[1], 0) + " mm</small>" : "")
       : "—";
     var phOptTxt = Array.isArray(r.phOpt)
       ? nf(r.phOpt[0], 1) + "–" + nf(r.phOpt[1], 1) + badge("suolo.ph_orto_ottimale")
@@ -1166,7 +1213,7 @@ window.RADICE_MODULI = (function () {
         (r.bedArea > 0 ? " · circa <b>" + nf(r.zolfo.kgTot, 1) + " kg</b> sulle tue " + nf(r.bedArea, 1) + " m² di aiuole" : "") +
         '<small>Vale solo su suoli privi di calcare libero; su terreni calcarei l\'abbassamento è lento e spesso conviene adattare le colture.</small></div></div>';
     } else {
-      amendBlock = '<div class="chk ok"><i></i><div><b>Correzione pH non necessaria</b><small>pH attuale ' + nf(F.soil.ph, 1) + " rispetto al riferimento orto " + (Array.isArray(r.phOpt) ? nf(r.phOpt[0], 1) + "–" + nf(r.phOpt[1], 1) : "") + ".</small></div></div>";
+      amendBlock = '<div class="chk ' + (r.estPh ? "medio" : "ok") + '"><i></i><div><b>' + (r.estPh ? "pH centrale in fascia, ma stima larga" : "Correzione pH non necessaria") + '</b><small>pH attuale ' + nf(F.soil.ph, 1) + " rispetto al riferimento orto " + (Array.isArray(r.phOpt) ? nf(r.phOpt[0], 1) + "–" + nf(r.phOpt[1], 1) : "") + (r.estPh ? " · fascia SoilGrids " + nf(r.estPh[0], 1) + "–" + nf(r.estPh[1], 1) + ": fai un'analisi prima di escludere correzioni" : "") + ".</small></div></div>";
     }
 
     var drenBlock = r.drenaggio
