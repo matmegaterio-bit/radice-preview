@@ -18,7 +18,7 @@
     return { sfav: f("sfav"), media: f("media"), fav: f("fav") };
   }
   function suited(F) {
-    const C = climateOf(F.terr, 0), ph = effPh(F), out = [];
+    const C = climateOf(F.terr, 0, F.e), ph = effPh(F), out = [];
     for (const s of Object.values(SP)) {
       const P = k => s.par[k], why = [];
       if (P("cyc") && !P("per")) {   // annuali; le perenni (carciofo, asparago, fragola…) passano dal gelo invernale come in climFit()
@@ -87,14 +87,14 @@
       + note(s.lv === "tuo" ? "Dati tuoi (modificabili in <a href='#terreno' data-go='terreno'>Terreno</a>)." : "I valori del suolo sono stimati: in <a href='#terreno' data-go='terreno'>Terreno</a> puoi inserire i risultati di un'analisi vera per restringere l'incertezza.");
   };
   A.clima = F => {
-    const C = climateOf(F.terr, 0), T = TERR[F.terr].n, mt = sum(C.t) / 12, pr = sum(C.p);
+    const C = climateOf(F.terr, 0, F.e), T = TERR[F.terr].n, mt = sum(C.t) / 12, pr = sum(C.p);
     const scS = window.RADICE_SCENARI ? RADICE_SCENARI.getScenario(F.terr, "secco") : null;
     const scU = window.RADICE_SCENARI ? RADICE_SCENARI.getScenario(F.terr, "umido") : null;
     const scTxt = scS && scU && scS.available && scU.available
       ? ` (tra <b>${nf(pr * scS.rainFactor)}</b> mm in anno secco e <b>${nf(pr * scU.rainFactor)}</b> mm in anno umido${scS.dTFromSource ? `; anno secco +${nf(scS.dT, 1)} °C` : ""})`
       : "";
     return `<p><b>${E(T)}</b>: temperatura media ${nf(mt, 1)} °C, pioggia ${nf(pr)} mm all'anno${scTxt}, ore di freddo (nov–feb) ~${nf(C.chillTot)}.</p><p>Ultima gelata probabile a ${C.last >= 0 ? MNL[C.last] : "—"}, prima in ${C.first < 12 ? MNL[C.first] : "—"}.</p>`
-      + (CLIM[F.terr] && CLIM[F.terr].corr ? (q => `<p>Le temperature sono corrette per la quota del terreno (${nf(q.z)} m): ${nf(q.dT, 1)} °C rispetto alla stazione di riferimento, probabile tra ${nf(q.lo, 1)} e ${nf(q.hi, 1)} °C ${chip("calc")}. Se il tuo terreno è a un'altezza diversa, il valore cambia.</p>`)(CLIM[F.terr].corr) : "")
+      + (q => q ? `<p>Le temperature sono adattate alla quota del terreno${q.zF != null ? ` (${nf(q.zF)} m)` : ""}: ${nf(q.dT, 1)} °C rispetto alla serie di partenza, probabile tra ${nf(q.lo, 1)} e ${nf(q.hi, 1)} °C ${chip("calc")}. La pioggia non è corretta per la quota. Se sposti il terreno sulla mappa, il valore si ricalcola.</p>` : "")(corrOf(F))
       + note("Le serie mensili sono da ricontrollare " + chip("verif") + "; gli scostamenti secco/umido vengono da ARPA/ARPAL " + chip("calc") + "; la minima assoluta è una stima.");
   };
   A.tempo = F => {
