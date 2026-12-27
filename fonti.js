@@ -313,7 +313,7 @@ const FONTI =
  "carciofo.tmin": {
   "cit": "my globe artichoke making one more brave attempt. ... You can tolerate light frost, although temperatures around 34ºF may still cause damage.",
   "lv": "calc",
-  "nota": "Soglia di danno su capolini/piante di carciofo: (34 - 32) x 5/9 = 1,1 °C (34 °F; tollera brina leggera con protezione).",
+  "nota": "Soglia di danno su capolini/piante di carciofo: (34 - 32) x 5/9 = 1,1 °C (34 °F; tollera brina leggera con protezione). Citazione letterale confermata il 27/12/2026, ma NON approvata: la pagina stessa dice che tollera la brina leggera, quindi 1,1 °C è una soglia prudenziale di danno, non la minima tollerata; cercare una fonte con la temperatura minima di sopravvivenza.",
   "punto": "Articolo Artichoke Care, paragrafo sulla tolleranza al freddo",
   "ref": "Marlowe D., UC Master Gardener of Napa County (UC ANR), 2026",
   "url": "https://ucanr.edu/blog/napa-master-gardener-column/article/artichoke-care",
