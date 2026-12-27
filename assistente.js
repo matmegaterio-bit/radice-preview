@@ -41,7 +41,10 @@
   A.coltivare = F => {
     const L = suited(F), ok = L.filter(x => x.ok), no = L.filter(x => !x.ok), T = TERR[F.terr].n;
     const nm = a => a.map(x => x.s.n.toLowerCase()).join(", ");
-    return `<p>A <b>${E(T)}</b> reggono bene il clima e il pH del terreno <b>${ok.length}</b> colture su ${L.length}:</p><p>${E(nm(ok.filter(x => !x.s.par.yt)))}.</p><p><b>Alberi e arbusti:</b> ${E(nm(ok.filter(x => x.s.par.yt)))}.</p>`
+    const orto = ok.filter(x => !x.s.par.yt), alb = ok.filter(x => x.s.par.yt);
+    return `<p>A <b>${E(T)}</b> reggono bene il clima e il pH del terreno <b>${ok.length}</b> colture su ${L.length}:</p>`
+      + (orto.length ? `<p>${E(nm(orto))}.</p>` : "")
+      + (alb.length ? `<p><b>Alberi e arbusti:</b> ${E(nm(alb))}.</p>` : "")
       + (no.length ? `<p><b>Da evitare o proteggere</b> (${no.length}):</p><ul>${no.slice(0, 8).map(x => `<li>${E(x.s.n)}: ${E(x.why.join("; "))}</li>`).join("")}</ul>` : "")
       + note("Verifica fatta su temperatura minima, ore di freddo e pH. Le soglie di molte colture sono ancora segnaposto: vedi «Di quali numeri mi fido?».");
   };
@@ -104,12 +107,12 @@
     const nm = a => [...new Set(a.map(r => r.label))].join(", ");
     const bed = R.rows.filter(r => r.k === "bed" && r.cyc && !r.per);
     const semina = bed.filter(r => r.cyc[0] === m), campo = bed.filter(r => r.cyc[0] !== m && inM(r.cyc, m)), racc = R.rows.filter(r => r.kg > 0 && r.hv && inM(r.hv, m));
-    const w = R.water[m - 1], wLo = Math.min(Y.fav.water[m - 1], w), wHi = Math.max(Y.sfav.water[m - 1], w), fr = C.frost[m - 1];
+    const w = R.water[m - 1], wLo = Math.min(Y.fav.water[m - 1], w, Y.sfav.water[m - 1]), wHi = Math.max(Y.fav.water[m - 1], w, Y.sfav.water[m - 1]), fr = C.frost[m - 1];
     const L = [];
     if (semina.length) L.push(`<li><b>Seminare o trapiantare:</b> ${E(nm(semina))}.</li>`);
     if (racc.length) L.push(`<li><b>Raccogliere:</b> ${E(nm(racc))}.</li>`);
     if (campo.length) L.push(`<li><b>Già in campo (da seguire):</b> ${E(nm(campo))}.</li>`);
-    if (w > 0.005) L.push(`<li><b>Acqua da dare:</b> circa ${nf(w, 1)} m³, tra ${nf(wLo, 1)} e ${nf(wHi, 1)} m³ a seconda dell'annata.</li>`);
+    if (wHi > 0.005) L.push(`<li><b>Acqua da dare:</b> circa ${nf(w, 1)} m³, tra ${nf(wLo, 1)} e ${nf(wHi, 1)} m³ a seconda dell'annata.</li>`);
     if (fr >= .1) L.push(`<li><b>Gelo:</b> a ${E(TERR[F.terr].n)} circa il ${nf(fr * 100)}% delle notti di ${E(mn)} va sotto zero (stima): proteggi le colture sensibili.</li>`);
     return `<p>A <b>${E(mn)}</b> su <b>${E(F.name)}</b>:</p>` + (L.length ? `<ul>${L.join("")}</ul>` : "<p>Con il progetto attuale non c'è nulla di particolare da fare questo mese.</p>")
       + note("Mesi di semina e raccolta dalle schede delle colture, acqua dalla previsione di «Prevedi»: tanti di questi numeri sono ancora segnaposto " + chip("seg") + ". Alberi: la potatura e i trattamenti non sono ancora calcolati.");
@@ -167,26 +170,26 @@
     if (has(/risch|problem|gelat|malatt|pericol|animal|cinghial/)) return A.rischi(F);
     if (has(/cost|spes|euro|prezz|invest|soldi|budget/)) return A.costi(F);
     if (has(/acqua|irrig|piogg|innaff/)) return A.acqua(F);
-    if (has(/rend|racc|produc|produz|kg|quanto (rende|produ)/)) return A.raccolto(F);
     if (has(/questo mese|mese corrente|adesso|in questo periodo|da fare|stagione|quando (semin|pian|met)/)) return A.mese(F);
+    if (has(/rend|racc|produc|produz|kg|quanto (rende|produ)/)) return A.raccolto(F);
+    if (has(/che tempo|com.?e il tempo|meteo|clima|temperatur|freddo|caldo|gelo/)) return A.clima(F);
     if (has(/\bore\b|tempo|lavor|settiman|fatic/)) return A.tempo(F);
-    if (has(/clima|temperatur|freddo|caldo|gelo/)) return A.clima(F);
     if (has(/terren|suol|\bph\b|argill|sabb|compost|miglior|concim|sassi/)) return A.suolo(F);
     if (has(/colt|pianta|semin|metto|adatt|conviene|cosa (posso|faccio)|consigl/)) return A.coltivare(F);
     return "<p>Non ho capito bene la domanda.</p>" + A.aiuto();
   }
 
   /* ---------- interfaccia ---------- */
-  const SUG = ["Come ottimizzare tutto?", "Cosa posso coltivare qui?", "Cosa faccio questo mese?", "Quanto raccolgo?", "Quanta acqua serve?", "Quanto costa?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?"];
+  const SUG = ["Come ottimizzare tutto?", "Cosa posso coltivare qui?", "Cosa faccio questo mese?", "Quanto raccolgo?", "Quanta acqua serve?", "Quanto costa?", "Che clima c'è?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?"];
   const CSS = `.as-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:28;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--forest);color:var(--on-forest);font:600 15px var(--f-d);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .as-p{position:fixed;z-index:31;right:0;bottom:0;left:0;max-width:520px;margin:0 0 0 auto;height:min(78vh,640px);display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
-.as-p[hidden]{display:none}.as-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--rule)}.as-h b{font:700 15px var(--f-d)}
-.as-x{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer}
+.as-p[hidden]{display:none}.as-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule)}.as-h b{font:700 15px var(--f-d);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.as-x{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer;flex:none}
 .as-log{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
 .as-m{max-width:92%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.4}.as-m p{margin:0 0 6px}.as-m ul{margin:0 0 6px;padding-left:18px}.as-m a{color:var(--lake)}
 .as-u{align-self:flex-end;background:var(--forest);color:var(--on-forest)}.as-b{align-self:flex-start;background:var(--sheet-2);border:1px solid var(--rule-2)}
 .as-n{color:var(--ink-2);font-size:12.5px}
-.as-s{display:flex;gap:6px;overflow-x:auto;padding:6px 14px}.as-s button{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--rule);border-radius:18px;background:var(--sheet);color:var(--ink);font-size:13px;cursor:pointer}
+.as-s{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:6px 14px}.as-s button{flex:none;min-height:42px;padding:0 13px;border:1px solid var(--rule);border-radius:21px;background:var(--sheet);color:var(--ink);font-size:13px;cursor:pointer}
 .as-f{display:flex;gap:8px;padding:8px 14px 10px}.as-f input{flex:1;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet);color:var(--ink);font-size:16px}.as-f button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--forest);color:var(--on-forest);font-weight:600;cursor:pointer}
 @media(min-width:700px){.as-p{right:14px;bottom:70px;border-radius:14px}}
 @media print{.as-fab,.as-p{display:none!important}}`;
@@ -195,14 +198,15 @@
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
     const fab = document.createElement("button"); fab.type = "button"; fab.className = "as-fab"; fab.id = "asFab"; fab.textContent = "Chiedi a Radice"; fab.setAttribute("aria-haspopup", "dialog");
     const p = document.createElement("section"); p.className = "as-p"; p.id = "asPanel"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Assistente Radice");
-    p.innerHTML = `<div class="as-h"><b>Assistente</b><button type="button" class="as-x" id="asX" aria-label="Chiudi">×</button></div><div class="as-log" id="asLog" aria-live="polite"></div><div class="as-s" id="asSug"></div><form class="as-f" id="asForm"><input id="asIn" type="text" autocomplete="off" placeholder="Scrivi una domanda…" aria-label="Domanda"><button type="submit">Chiedi</button></form>`;
+    p.innerHTML = `<div class="as-h"><b id="asSub">Assistente</b><button type="button" class="as-x" id="asX" aria-label="Chiudi">×</button></div><div class="as-log" id="asLog" aria-live="polite"></div><div class="as-s" id="asSug"></div><form class="as-f" id="asForm"><input id="asIn" type="text" autocomplete="off" placeholder="Scrivi una domanda…" aria-label="Domanda"><button type="submit">Chiedi</button></form>`;
     document.body.appendChild(fab); document.body.appendChild(p);
-    const log = p.querySelector("#asLog"), inp = p.querySelector("#asIn");
+    const log = p.querySelector("#asLog"), inp = p.querySelector("#asIn"), sub = p.querySelector("#asSub");
     p.querySelector("#asSug").innerHTML = SUG.map(s => `<button type="button">${E(s)}</button>`).join("");
     const add = (cls, html) => { const d = document.createElement("div"); d.className = "as-m " + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight };
     const F0 = () => { const F = curF(); return F ? E(F.name) + " · " + E(TERR[F.terr].n) : "nessun terreno" };
-    const ask = q => { q = q.trim(); if (!q) return; add("as-u", E(q)); let r; try { r = risposta(q) } catch (e) { r = "<p>Non riesco a rispondere a questa domanda con i dati attuali.</p>" } add("as-b", r); };
-    const open = () => { p.hidden = false; fab.hidden = true; if (!log.children.length) add("as-b", `<p>Ciao! Rispondo sul terreno attivo (<b>${F0()}</b>) con i dati dell'app, anche offline. Non invio nulla fuori dal dispositivo.</p>` + A.aiuto()); inp.focus() };
+    const syncSub = () => { const F = curF(); sub.textContent = F ? "Assistente · " + F.name : "Assistente" };
+    const ask = q => { q = q.trim(); if (!q) return; syncSub(); add("as-u", E(q)); let r; try { r = risposta(q) } catch (e) { r = "<p>Non riesco a rispondere a questa domanda con i dati attuali.</p>" } add("as-b", r); };
+    const open = () => { syncSub(); p.hidden = false; fab.hidden = true; if (!log.children.length) add("as-b", `<p>Ciao! Rispondo sul terreno attivo (<b>${F0()}</b>) con i dati dell'app, anche offline. Non invio nulla fuori dal dispositivo.</p>` + A.aiuto()); if (window.innerWidth >= 700) inp.focus() };
     const close = () => { p.hidden = true; fab.hidden = false; fab.focus() };
     fab.addEventListener("click", open);
     p.querySelector("#asX").addEventListener("click", close);
