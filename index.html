@@ -666,6 +666,14 @@ function example(){
   b.beds=[mkBed(2,15,1.2,4,"terra",[["basilico","genovese",.5],["aglio","vessalico",.5]]),mkBed(4,15,1.2,4,"terra",[["carciofo","spinoso"]],{mulch:"paglia"}),mkBed(6.5,15,5,1.2,"terra",[["rosmarino","",.5],["lavanda","hidcote",.5]],{irr:{m:"nessuna",v:""}})];
   const c=newField("cambiano",300,321,"Terreno di Cambiano",20,12,true);
   Object.assign(c,{soil:{sand:25,silt:50,clay:25,ph:7.2,so:1.8,stones:"poche",drain:"medio",depth:70,lv:"seg"},hoursWeek:5,km:10,ergo:false});
+  /* Orto di pianura di esempio (colture tipiche, nessun dato personale): così «Prevedi» e «Costi» di Cambiano mostrano numeri e fasce invece di 0 kg. */
+  c.beds=[mkBed(1.5,1.5,1.2,6,"terra",[["pomodoro","sanmarzano"]]),
+    mkBed(3.5,1.5,1.2,6,"terra",[["peperone","carmagnola",.5],["basilico","genovese",.5]]),
+    mkBed(5.5,1.5,1.2,6,"terra",[["zucchina","striata"]]),
+    mkBed(7.5,1.5,1.2,6,"terra",[["cipolla","dorata",.5],["carota","nantese",.5]]),
+    mkBed(9.5,1.5,1.2,6,"terra",[["fagiolo","borlotto"]],{prev:"Solanaceae"}),
+    mkBed(11.5,1.5,1.2,6,"terra",[["mais","ottofile"]])];
+  c.trees=[mkTree(4,10,"pesco","redhaven",{age:3}),mkTree(9,10,"pero","williams",{age:3}),mkTree(13,10,"pero","abate",{age:3})];
   return {v:1,page:"dove",terr:"entracque",pt:{terr:"entracque",i:302,j:296},fid:a.id,fields:[a,b,c],uc:{},opt:{annata:"media",dT:0,year:5,month:6,costMargin:20},layer:"rilievo",tool:"sel",sel:null,open:{base:true,orto:true}}}
 function load(){try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&o.v===1&&Array.isArray(o.fields))return o}}catch(e){}return example()}
 let saveT=0;
