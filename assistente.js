@@ -35,9 +35,55 @@
   const chip = (lv) => `<i class="lv lv-${lv}" title="${E(LVT[lv] || lv)}"></i>`;
   const note = t => `<p class="as-n">${t}</p>`;
 
+  /*GUIDA-INIZIO (testato da materiali/test_assistente_guida_js.py: solo testi fissi, nessun dato del terreno)*/
+  const goA = (p, n) => `<a href="#${p}" data-go="${p}">${n}</a>`;
+  const pagine = () => `<p><b>Le 5 pagine, in ordine:</b></p><ul><li>${goA("dove", "Dove")}: mappa e dati del punto.</li><li>${goA("terreno", "Terreno")}: suolo e interventi.</li><li>${goA("progetta", "Progetta")}: pianta con aiuole e alberi.</li><li>${goA("prevedi", "Prevedi")}: raccolto, acqua, clima, con la fascia.</li><li>${goA("costi", "Costi")}: spese e ricavi, con la fascia.</li></ul>` + note("Dimmi cosa cerchi (es. «dove vedo i costi?») e ti indico la pagina. In cima a ogni pagina c'è «Come si legge e come si cambia».");
+  function guida(t) {
+    const chi = /come (si )?(legg|interpret|uso|usa|funzion)|che cos.?e\b|cosa (vuol dire|significa|sono|indica|rappresent)|che (cosa )?(vuol dire|significa|sono|indica)|spieg|dove (vedo|trovo|si vede|si trova|sono|posso vedere)|come (cambio|modifico|correggo|sposto|aggiungo|tolgo|elimino|disegno|inserisco|scelgo|imposto)|posso (cambiare|modificare|correggere|inserire)/.test(t);
+    if (!chi) return "";
+    if (/come (cambio|modifico|correggo|sposto|aggiungo|tolgo|elimino|disegno|inserisco|scelgo|imposto)|posso (cambiare|modificare|correggere|inserire)/.test(t))
+      return `<p><b>Come cambiare i dati:</b></p><ul>`
+        + `<li><b>Il punto o il terreno:</b> in ${goA("dove", "Dove")} tocca la mappa; «Aggiungi un terreno qui» lo salva, «Sposta qui» sposta quello scelto.</li>`
+        + `<li><b>Il suolo:</b> in ${goA("terreno", "Terreno")} premi «Stima il suolo da questo punto», oppure tocca il triangolo della tessitura o muovi i cursori. Se hai un'analisi vera, scrivi i valori e spunta «Sono dati della mia analisi».</li>`
+        + `<li><b>Le colture e gli alberi:</b> in ${goA("progetta", "Progetta")} scegli l'elemento nella lista e disegnalo sulla pianta; «Seleziona» lo sposta o lo modifica, «Gomma» lo toglie.</li>`
+        + `<li><b>I prezzi:</b> in ${goA("costi", "Costi")} scrivi i tuoi nella tabella «I tuoi prezzi»: diventano «tuo dato» e il margine su quelle voci si azzera.</li>`
+        + `<li><b>I raccolti, le annate e le temperature:</b> in ${goA("prevedi", "Prevedi")} scegli annata, temperature e anno; in «Sperimenta» inserisci i tuoi raccolti reali.</li></ul>`
+        + note("Ogni cambio si vede subito nelle altre pagine: il progetto, i costi e le previsioni seguono il terreno.");
+    if (/dove (vedo|trovo|si vede|si trova|sono|posso vedere)/.test(t)) {
+      const L = [];
+      if (/costo|costi|spes|prezz|euro|investiment|margine/.test(t)) L.push(`i costi e la loro fascia «da–a» sono in ${goA("costi", "Costi")}`);
+      if (/raccolt|res[ae]\b|produz|acqua|irrig|clima|temperatur|gelat|annat|fascia|intervall|previsio/.test(t)) L.push(`il raccolto atteso, l'acqua e le annate (con la fascia «tra A e B») sono in ${goA("prevedi", "Prevedi")}`);
+      if (/suol|\bph\b|argill|sabb|limo|tessitur|sostanza|analisi|interventi/.test(t)) L.push(`il suolo e «Cosa conviene fare» sono in ${goA("terreno", "Terreno")}`);
+      if (/aiuol|alber|coltur|pianta|disegn|struttur|compost|cisterna/.test(t)) L.push(`le aiuole, gli alberi e le strutture sono in ${goA("progetta", "Progetta")}`);
+      if (/mappa|quota|pendenz|esposizion|sole|punto|altezza|territorio/.test(t)) L.push(`la mappa e i dati del punto (quota, pendenza, esposizione, sole) sono in ${goA("dove", "Dove")}`);
+      if (/pallin|bollin|fonte|font|segnaposto|affidab/.test(t)) L.push(`il pallino accanto a ogni numero dice quanto fidarsi; il riepilogo è in «Qualità dei dati»`);
+      if (L.length) return `<p><b>Dove lo vedi:</b></p><ul>${L.map(x => `<li>${x}</li>`).join("")}</ul>` + note("Ogni pagina ha in cima il riquadro «Come si legge e come si cambia».");
+      return pagine();
+    }
+    if (/pallin|bollin|triangol|quadrat|simbol|rombo|segnaposto|affidab|colori?\b/.test(t)) {
+      const tri = /triangol/.test(t) ? `<p>Attenzione: in ${goA("terreno", "Terreno")} il «triangolo» grande è quello della tessitura del suolo (si tocca per scegliere sabbia, limo, argilla). Il triangolino giallo accanto ai numeri è un'altra cosa: un'ipotesi.</p>` : "";
+      return tri + `<p><b>Il simbolo accanto a ogni numero dice quanto fidarti:</b></p><ul>`
+        + `<li>${chip("fonte")} <b>da fonte</b>: preso da una fonte citata.</li>`
+        + `<li>${chip("calc")} <b>calcolato</b>: da dati di fonte con un metodo dichiarato.</li>`
+        + `<li>${chip("tuo")} <b>tuo dato</b>: l'hai inserito tu.</li>`
+        + `<li>${chip("stima")} <b>stima da archivio</b>: stimato dal punto sulla mappa, con una fascia.</li>`
+        + `<li>${chip("ipotesi")} <b>ipotesi</b> (triangolo giallo): assunzione dichiarata, da sostituire con dati.</li>`
+        + `<li>${chip("seg")} <b>segnaposto</b> (quadratino giallo tratteggiato): numero provvisorio per provare l'app, non usarlo per decidere.</li>`
+        + `<li>${chip("verif")} <b>da ricontrollare</b> e ${chip("eredit")} <b>ereditato</b> (la varietà usa il valore della specie).</li></ul>`
+        + note("Passa il dito (o il mouse) sul simbolo per leggerne il nome.");
+    }
+    if (/fascia|intervall|tra .+ e |da.?a\b|stima di mezzo|numero grande|forchetta/.test(t))
+      return `<p><b>Come leggere «tra A e B»:</b> il numero grande è la stima di mezzo; la fascia «tra A e B» è l'intervallo in cui è ragionevole aspettarsi il risultato, <b>non una promessa</b>. Più è larga, meno i dati sono certi.</p>`
+        + `<p>La fascia unisce annata sfavorevole e favorevole, gli intervalli delle fonti e, se hai stimato il suolo dal punto, l'incertezza del suolo. Si restringe se inserisci dati tuoi: l'analisi del suolo in ${goA("terreno", "Terreno")}, i prezzi in ${goA("costi", "Costi")}, i raccolti reali in ${goA("prevedi", "Prevedi")} → Sperimenta.</p>`
+        + note("Una fascia con forchetta ipotetica (triangolo giallo) vale meno di una che viene da una fonte.");
+    if (/come (si )?(uso|usa|funzion)|spieg/.test(t)) return pagine();
+    return "";
+  }
+  /*GUIDA-FINE*/
+
   /* ---------- risposte ---------- */
   const A = {};
-  A.aiuto = () => `<p>Posso rispondere, per il terreno attivo, su: <b>cosa coltivare</b>, <b>cosa fare questo mese</b>, <b>come ottimizzare tutto</b>, <b>quanto raccolgo</b>, <b>acqua</b>, <b>costi</b>, <b>rischi</b>, <b>suolo e cosa migliorare</b>, <b>clima</b>, <b>di quali numeri fidarmi</b>, oppure su una coltura (es. «pomodoro», «ciliegio»).</p>`;
+  A.aiuto = () => `<p>Posso rispondere, per il terreno attivo, su: <b>cosa coltivare</b>, <b>cosa fare questo mese</b>, <b>come ottimizzare tutto</b>, <b>quanto raccolgo</b>, <b>acqua</b>, <b>costi</b>, <b>rischi</b>, <b>suolo e cosa migliorare</b>, <b>clima</b>, <b>di quali numeri fidarmi</b>, <b>come leggere la fascia e i simboli</b>, <b>come cambiare i dati</b>, <b>dove vedere</b> una cosa, oppure su una coltura (es. «pomodoro», «ciliegio»).</p>`;
   A.coltivare = F => {
     const L = suited(F), ok = L.filter(x => x.ok), no = L.filter(x => !x.ok), T = TERR[F.terr].n;
     const nm = a => a.map(x => x.s.n.toLowerCase()).join(", ");
@@ -159,6 +205,7 @@
 
   function risposta(q) {
     const F = curF(), t = norm(String(q).replace(/\bper(?:ò|ò)/gi, "ma"));
+    const gd = guida(t); if (gd) return gd;   // come si legge / dove si vede / come si cambia: valgono anche senza terreno
     if (!F) return "<p>Prima aggiungi un terreno in <a href='#dove' data-go='dove'>Dove</a>: poi posso rispondere.</p>";
     // nome coltura a parola intera, con plurale (pomodoro/pomodori); le parole corte restano esatte (così «mais» non scatta su «mai»)
     const rxSp = n => { const w = norm(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").split(/\s+/), l = w.pop(); return new RegExp("\\b" + w.concat(l.length >= 6 ? l.slice(0, -1) + "[aeio]" : l).join("\\s+") + "\\b") };
@@ -180,7 +227,7 @@
   }
 
   /* ---------- interfaccia ---------- */
-  const SUG = ["Come ottimizzare tutto?", "Cosa posso coltivare qui?", "Cosa faccio questo mese?", "Quanto raccolgo?", "Quanta acqua serve?", "Quanto costa?", "Che clima c'è?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?"];
+  const SUG = ["Come ottimizzare tutto?", "Cosa posso coltivare qui?", "Cosa faccio questo mese?", "Quanto raccolgo?", "Quanta acqua serve?", "Quanto costa?", "Che clima c'è?", "Quali sono i rischi?", "Cosa migliorare nel suolo?", "Di quali numeri mi fido?", "Come leggo la fascia?", "Cosa significano i simboli?", "Come cambio i dati?", "Dove vedo i costi?"];
   const CSS = `.as-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:28;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--forest);color:var(--on-forest);font:600 15px var(--f-d);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .as-p{position:fixed;z-index:31;right:0;bottom:0;left:0;max-width:520px;margin:0 0 0 auto;height:min(78vh,640px);display:flex;flex-direction:column;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
 .as-p[hidden]{display:none}.as-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule)}.as-h b{font:700 15px var(--f-d);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
