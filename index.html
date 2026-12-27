@@ -1279,7 +1279,10 @@ function treeYield(F,t,Y,C,A){const s=SP[t.sp],P=k=>pv(t.sp,t.v,k).v,g=treeGeom(
   ch=P("ch")||0,fChill=ch>0?clamp(C.chillTot/ch,.3,1):1,fl=P("fl"),fBloom=1-C.frost[fl-1]*.8,fPoll=P("self")||hasPartner(F,t)?1:.3,tmin=P("tmin"),fCold=tmin>C.absMin+4?0:tmin>C.absMin?.6:1,ph=effPh(F),r=P("ph"),fPh=ph<r[0]-.3||ph>r[1]+.3?.75:1;
   return {kg:P("yt")*(s.par.rsy&&rs.fy?rs.fy:rs.f)*curve*fChill*fBloom*fPoll*fCold*fPh*A.y,curve,fChill,fBloom,fPoll,fCold,fPh,bear,full,age,g}}
 function yieldRangeOf(spId,isTree,kg,baseVal){const k=spId+(isTree?".yt":".y"),f=FO()[k];
-  if(f&&f.verificato&&Array.isArray(f.range)&&f.range.length>=2&&Number.isFinite(+f.range[0])&&Number.isFinite(+f.range[1])&&+f.range[0]<=+f.range[1]){const ref=Number.isFinite(+f.valore)&&+f.valore>0?+f.valore:baseVal;if(ref>0)return {lo:kg*(+f.range[0]/ref),hi:kg*(+f.range[1]/ref),rngLv:"fonte",yLv:LV[f.lv]?f.lv:"fonte"}}
+  if(f&&f.verificato&&Array.isArray(f.range)&&f.range.length>=2&&Number.isFinite(+f.range[0])&&Number.isFinite(+f.range[1])&&+f.range[0]<=+f.range[1]){const ref=Number.isFinite(+f.valore)&&+f.valore>0?+f.valore:baseVal;if(ref>0){const sl=kg*(+f.range[0]/ref),sh=kg*(+f.range[1]/ref);
+    /* range_tipo:"parziale" = l'intervallo della fonte copre solo una conversione di unità o un caso (es. irrigato/non), non sito e annata: non è un'incertezza. La fascia mostrata è l'unione con quella generica, segnata «ipotesi» (v37). */
+    if(f.range_tipo==="parziale")return {lo:Math.min(sl,kg*(isTree?.65:.7)),hi:Math.max(sh,kg*(isTree?1.25:1.2)),rngLv:"ipotesi",yLv:LV[f.lv]?f.lv:"fonte"};
+    return {lo:sl,hi:sh,rngLv:"fonte",yLv:LV[f.lv]?f.lv:"fonte"}}}
   return {lo:kg*(isTree?.65:.7),hi:kg*(isTree?1.25:1.2),rngLv:"ipotesi",yLv:srcLv(k)}}
 /* Rese con l'incertezza di quota: se il terreno ha una correzione di temperatura con intervallo (CLIM[...].corr), si rifà la previsione agli estremi (lo/hi) e l'intervallo di ogni riga e del totale si allarga fin dove arrivano le prove. Il valore centrale non cambia. */
 /* Fascia del pH dal suolo stimato (SoilGrids, 5°–95° percentile): solo se il suolo è una stima dal punto. Il pH è l'unica proprietà del suolo che oggi entra nelle rese (fPh); il drenaggio resta una scelta tua, non una stima. */
