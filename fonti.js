@@ -423,6 +423,23 @@ const FONTI =
   ],
   "verificato": "2026-12-27"
  },
+ "castagno.yt": {
+  "cit": "A produção foi 27% superior nas árvores regadas (48 kg/árvore) do que em NI (38 kg/árvore)",
+  "lv": "fonte",
+  "nota": "Resa per albero di castagni europei (Castanea sativa) adulti in castagneti del Portogallo (articolo sui «castanheiros adultos»): 38 kg/albero senza irrigazione (NI = non irrigati, come nel titolo «soutos não regados») e 48 kg/albero con irrigazione. Si usa 38 perché Entracque è in asciutto. L'intervallo 38–48 è la differenza tra non irrigato e irrigato (non la variazione tra annate né tra siti): per Entracque (900 m, varietà Marrone di Chiusa Pesio, Garrone rosso) la resa vera può uscirne, quindi l'intervallo è probabilmente stretto. Età e densità degli alberi non sono nel riassunto della pagina. Il valore precedente (20 kg) era un segnaposto. Letto con web-fetch (pagina HTML del riassunto; il PDF non è leggibile); verifica a posteriori di Gemini da fare.",
+  "punto": "Riassunto (abstract) della pagina dell'articolo, frase sulla produzione per albero (kg/árvore); DOI 10.19084/RCA17233",
+  "range": [
+   38,
+   48
+  ],
+  "range_cit": "A produção foi 27% superior nas árvores regadas (48 kg/árvore) do que em NI (38 kg/árvore)",
+  "range_nota": "Estremi: 38 kg/albero non irrigato, 48 kg/albero irrigato (stessa frase). Differenza irrigazione, non incertezza statistica.",
+  "range_url": "https://revistas.rcaap.pt/rca/article/view/16645",
+  "ref": "Mota M., Pinto T., Marques T., Borges A., Caço J., Raimundo F., Gomes-Laranjo J., Estudo de rentabilidade entre dois sistemas de rega em castanheiros adultos e comparação com soutos não regados, Revista de Ciências Agrárias 41(1), 2018",
+  "url": "https://revistas.rcaap.pt/rca/article/view/16645",
+  "valore": 38,
+  "verificato": null
+ },
  "cavolo.kc": {
   "cit": "Cabbage 1.05 0.95 0.4",
   "lv": "fonte",
