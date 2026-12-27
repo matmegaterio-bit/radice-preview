@@ -1281,7 +1281,8 @@ function treeYield(F,t,Y,C,A){const s=SP[t.sp],P=k=>pv(t.sp,t.v,k).v,g=treeGeom(
 function yieldRangeOf(spId,isTree,kg,baseVal){const k=spId+(isTree?".yt":".y"),f=FO()[k];
   if(f&&f.verificato&&Array.isArray(f.range)&&f.range.length>=2&&Number.isFinite(+f.range[0])&&Number.isFinite(+f.range[1])&&+f.range[0]<=+f.range[1]){const ref=Number.isFinite(+f.valore)&&+f.valore>0?+f.valore:baseVal;if(ref>0){const sl=kg*(+f.range[0]/ref),sh=kg*(+f.range[1]/ref);
     /* range_tipo:"parziale" = l'intervallo della fonte copre solo una conversione di unità o un caso (es. irrigato/non), non sito e annata: non è un'incertezza. La fascia mostrata è l'unione con quella generica, segnata «ipotesi» (v37). */
-    if(f.range_tipo==="parziale")return {lo:Math.min(sl,kg*(isTree?.65:.7)),hi:Math.max(sh,kg*(isTree?1.25:1.2)),rngLv:"ipotesi",yLv:LV[f.lv]?f.lv:"fonte"};
+    /* v38: se il valore centrale coincide con un estremo della fonte (es. carota/cipolla: 3,91 = massimo di 2,73–3,91) la fascia direbbe «meglio di così non si può»: stessa unione con la fascia generica, segnata «ipotesi». */
+    if(f.range_tipo==="parziale"||+f.range[1]<=ref*1.02||+f.range[0]>=ref*.98)return {lo:Math.min(sl,kg*(isTree?.65:.7)),hi:Math.max(sh,kg*(isTree?1.25:1.2)),rngLv:"ipotesi",yLv:LV[f.lv]?f.lv:"fonte"};
     return {lo:sl,hi:sh,rngLv:"fonte",yLv:LV[f.lv]?f.lv:"fonte"}}}
   return {lo:kg*(isTree?.65:.7),hi:kg*(isTree?1.25:1.2),rngLv:"ipotesi",yLv:srcLv(k)}}
 /* Rese con l'incertezza di quota: se il terreno ha una correzione di temperatura con intervallo (CLIM[...].corr), si rifà la previsione agli estremi (lo/hi) e l'intervallo di ogni riga e del totale si allarga fin dove arrivano le prove. Il valore centrale non cambia. */
