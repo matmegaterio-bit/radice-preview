@@ -465,20 +465,24 @@ function corrOf(F){const c=CLIM[F.terr];if(!c)return null;const b=c.corr||null,d
   return {dT:(b?b.dT:0)+off,lo:(b?b.dT:0)+off+lo,hi:(b?b.dT:0)+off+hi,z:b?b.z:c.z0,zF:F.e!=null?+F.e:null,off,dz,base:!!b}}
 /* Suolo stimato dal punto (SoilGrids 2.0, ISRIC, griglia 250 m; Poggio et al. 2021, SOIL 7, 217–240): sabbia, argilla e pH(H2O) dei primi 30 cm
    (media pesata dei 3 strati 0–5, 5–15, 15–30 cm) con fascia 5°–95° percentile dell'archivio. Parte solo quando l'utente preme il tasto: invia solo lat/lon del punto. */
-const SG_DEPTHS=[["0-5cm",5],["5-15cm",10],["15-30cm",15]],SG_PROPS=["clay","sand","silt","phh2o"];
-function sgUrl(lat,lon){return "https://rest.isric.org/soilgrids/v2.0/properties/query?lon="+(+lon).toFixed(4)+"&lat="+(+lat).toFixed(4)+SG_PROPS.map(p=>"&property="+p).join("")+SG_DEPTHS.map(d=>"&depth="+d[0]).join("")+"&value=Q0.05&value=mean&value=Q0.95"}
+const SG_DEPTHS=[["0-5cm",5],["5-15cm",10],["15-30cm",15]],SG_PROPS=["clay","sand","silt","phh2o"],SG_OPT=["soc"];
+function sgUrl(lat,lon){return "https://rest.isric.org/soilgrids/v2.0/properties/query?lon="+(+lon).toFixed(4)+"&lat="+(+lat).toFixed(4)+SG_PROPS.concat(SG_OPT).map(p=>"&property="+p).join("")+SG_DEPTHS.map(d=>"&depth="+d[0]).join("")+"&value=Q0.05&value=mean&value=Q0.95"}
 /* Risposta JSON dell'archivio → {sand,clay,silt,ph,rng:{sand:[a,b],clay:[a,b],silt:[a,b],ph:[a,b]}} oppure null se mancano i dati (acqua, roccia, città). */
+function sgAvg(L,nm){const ly=L.find(x=>x&&x.name===nm);if(!ly||!Array.isArray(ly.depths))return null;
+  const df=ly.unit_measure&&+ly.unit_measure.d_factor>0?+ly.unit_measure.d_factor:1;let w=0,m=0,a=0,b=0;
+  for(const d of SG_DEPTHS){const x=ly.depths.find(q=>q&&q.label===d[0]),v=x&&x.values;if(!v)continue;const t=[v.mean,v["Q0.05"],v["Q0.95"]];if(!t.every(q=>typeof q==="number"&&isFinite(q)))continue;w+=d[1];m+=d[1]*t[0];a+=d[1]*t[1];b+=d[1]*t[2]}
+  return w<15?null:[m/w/df,a/w/df,b/w/df]}
+/* Sostanza organica (%) = carbonio organico (g/kg) × 1,724 / 10 (fattore di Van Bemmelen); la scala dell'app si ferma al 10%. Facoltativa: se manca, il resto della stima vale lo stesso. */
+function sgSom(t){if(!t)return null;const f=x=>Math.round(clamp(x*1.724/10,0,10)*10)/10,m=f(t[0]),a=Math.min(f(t[1]),m),b=Math.max(f(t[2]),m);return [m,[a,b]]}
 function sgParse(j){const L=j&&j.properties&&j.properties.layers;if(!Array.isArray(L))return null;const o={};
-  for(const nm of SG_PROPS){const ly=L.find(x=>x&&x.name===nm);if(!ly||!Array.isArray(ly.depths))return null;
-    const df=ly.unit_measure&&+ly.unit_measure.d_factor>0?+ly.unit_measure.d_factor:1;let w=0,m=0,a=0,b=0;
-    for(const d of SG_DEPTHS){const x=ly.depths.find(q=>q&&q.label===d[0]),v=x&&x.values;if(!v)continue;const t=[v.mean,v["Q0.05"],v["Q0.95"]];if(!t.every(q=>typeof q==="number"&&isFinite(q)))continue;w+=d[1];m+=d[1]*t[0];a+=d[1]*t[1];b+=d[1]*t[2]}
-    if(w<15)return null;o[nm]=[m/w/df,a/w/df,b/w/df]}
+  for(const nm of SG_PROPS){const t=sgAvg(L,nm);if(!t)return null;o[nm]=t}
   const pc=t=>[Math.round(clamp(t[0],0,100)),[Math.round(clamp(t[1],0,100)),Math.round(clamp(t[2],0,100))]],ph=t=>[Math.round(clamp(t[0],4,9)*10)/10,[Math.round(clamp(t[1],3,10)*10)/10,Math.round(clamp(t[2],3,10)*10)/10]];
   let [sand,rs]=pc(o.sand),[clay,rc]=pc(o.clay);const [,rl]=pc(o.silt),[p,rp]=ph(o.phh2o);
   if(sand+clay>100){const k=100/(sand+clay);sand=Math.round(sand*k);clay=100-sand}
-  return {sand,clay,silt:100-sand-clay,ph:p,rng:{sand:rs,clay:rc,silt:rl,ph:rp}}}
+  const om=sgSom(sgAvg(L,SG_OPT[0])),res={sand,clay,silt:100-sand-clay,ph:p,rng:{sand:rs,clay:rc,silt:rl,ph:rp}};if(om){res.so=om[0];res.rng.so=om[1]}
+  return res}
 /* Applica la stima al terreno senza mai sovrascrivere un'analisi inserita dall'utente (lv "tuo"). */
-function sgApply(F,r,lat,lon){const s=F.soil;if(!s||s.lv==="tuo"||!r)return false;s.sand=r.sand;s.clay=r.clay;s.silt=r.silt;s.ph=r.ph;s.lv="stima";s.est=Object.assign({lat:+(+lat).toFixed(4),lon:+(+lon).toFixed(4)},r.rng);return true}
+function sgApply(F,r,lat,lon){const s=F.soil;if(!s||s.lv==="tuo"||!r)return false;s.sand=r.sand;s.clay=r.clay;s.silt=r.silt;s.ph=r.ph;if(typeof r.so==="number")s.so=r.so;s.lv="stima";s.est=Object.assign({lat:+(+lat).toFixed(4),lon:+(+lon).toFixed(4)},r.rng);return true}
 /* Controllo di plausibilità del clima contro medie ufficiali già verificate in fonti.js (Piemonte 1991–2020, Imperia 2014–2024).
    Non corregge i numeri: li confronta e dice apertamente se non tornano. */
 function climaCheck(key,tMean,pSum){
@@ -916,10 +920,10 @@ const soilEy=s=>s.lv==="tuo"?`Il suolo · dati della tua analisi${lv("tuo")}`:s.
 /* Blocco «stima dal punto»: tasto (parte solo se premuto), cosa viene inviato, risultato con fascia. */
 function estBlock(F){const s=F.soil;if(s.lv==="tuo")return "";
   if(F.lat==null||F.lon==null)return `<p class="note">Per far stimare il suolo all'app, scegli prima un punto sulla mappa (scheda «Dove»).</p>`;
-  const e=s.lv==="stima"&&s.est?s.est:null,r=a=>a?`${nf(a[0],a===e.ph?1:0)}–${nf(a[1],a===e.ph?1:0)}`:"",moved=e&&(Math.abs(e.lat-F.lat)>.0006||Math.abs(e.lon-F.lon)>.0006);
+  const e=s.lv==="stima"&&s.est?s.est:null,r=a=>a?`${nf(a[0],a===e.ph||a===e.so?1:0)}–${nf(a[1],a===e.ph||a===e.so?1:0)}`:"",moved=e&&(Math.abs(e.lat-F.lat)>.0006||Math.abs(e.lon-F.lon)>.0006);
   return `<div class="soilestbox"><button class="btn" type="button" data-sg="go">${e?"Aggiorna la stima dal punto":"Stima il suolo da questo punto"}</button>
     <p class="note">Premendo, la posizione del punto (${nf(F.lat,4)} N, ${nf(F.lon,4)} E) va all'archivio mondiale dei suoli SoilGrids (ISRIC); nient'altro. Serve la connessione.</p>
-    ${e?`<p class="note"><b>Stima per il punto${moved?" (il punto è cambiato: premi «Aggiorna»)":""}</b> · media dei primi 30 cm, fascia dell'archivio (5°–95° percentile): sabbia ${nf(s.sand)}% (${r(e.sand)}), argilla ${nf(s.clay)}% (${r(e.clay)}), limo ${nf(s.silt)}% (${r(e.silt)}), pH ${nf(s.ph,1)} (${r(e.ph)}). Se la fascia è larga, l'archivio (maglia di 250 m) dice poco su questo campo: un'analisi vera la restringe. La fascia del pH allarga l'intervallo del raccolto in «Prevedi»; sabbia e argilla per ora no. Se sposti i cursori, la stima diventa tua modifica.</p>`:""}</div>`}
+    ${e?`<p class="note"><b>Stima per il punto${moved?" (il punto è cambiato: premi «Aggiorna»)":""}</b> · media dei primi 30 cm, fascia dell'archivio (5°–95° percentile): sabbia ${nf(s.sand)}% (${r(e.sand)}), argilla ${nf(s.clay)}% (${r(e.clay)}), limo ${nf(s.silt)}% (${r(e.silt)}), pH ${nf(s.ph,1)} (${r(e.ph)})${e.so?`, sostanza organica ${nf(s.so,1)}% (${r(e.so)}; dal carbonio organico, la scala dell'app si ferma al 10%)`:""}. Se la fascia è larga, l'archivio (maglia di 250 m) dice poco su questo campo: un'analisi vera la restringe. La fascia del pH allarga l'intervallo del raccolto in «Prevedi»; sabbia, argilla e sostanza organica per ora no (orientano solo i consigli sul terreno). Se sposti i cursori, la stima diventa tua modifica.</p>`:""}</div>`}
 async function sgRun(F){const box=$("#soilest");if(!box||F.soil.lv==="tuo"||F.lat==null||F.lon==null)return;
   const fail=t=>{if(box.isConnected)box.innerHTML=`<p class="note" role="status">${t} Il suolo resta com'è.</p>`+estBlock(F)};
   box.innerHTML=`<p class="note" role="status">Chiedo i dati all'archivio…</p>`;
@@ -986,7 +990,7 @@ function renderRialzo(F){const box=$("#rzBox");if(!box)return;const z=F.rz,h=z.h
 function bindTerreno(){const el=$("#pg-terreno");
   el.addEventListener("input",ev=>{const t=ev.target,F=curF();if(!F)return;const k=t.dataset.soil;if(!k||t.type==="checkbox"||t.tagName==="SELECT")return;const s=F.soil;let v=+t.value;
     if(k==="sand"){s.sand=v;if(s.sand+s.clay>100){s.clay=100-s.sand;$("#s-clay").value=s.clay}}else if(k==="clay"){s.clay=v;if(s.sand+s.clay>100){s.sand=100-s.clay;$("#s-sand").value=s.sand}}else s[k]=v;
-    if(s.lv==="stima"&&["sand","clay","ph"].includes(k)){s.lv="seg";s.est=null;const ey=$("#soilEy"),eb=$("#soilest");if(ey)ey.innerHTML=soilEy(s);if(eb)eb.innerHTML=estBlock(F)}
+    if(s.lv==="stima"&&["sand","clay","ph","so"].includes(k)){s.lv="seg";s.est=null;const ey=$("#soilEy"),eb=$("#soilest");if(ey)ey.innerHTML=soilEy(s);if(eb)eb.innerHTML=estBlock(F)}
     updateSoilOut(F);drawTriangle(F);save()});
   el.addEventListener("change",ev=>{const t=ev.target,F=curF();if(!F)return;
     if(t.dataset.soil){const k=t.dataset.soil;if(k==="lv"){F.soil.lv=t.checked?"tuo":"seg";F.soil.est=null}else if(t.tagName==="SELECT")F.soil[k]=t.value;else if(k==="depth")F.soil.depth=clamp(+t.value||50,5,200);save();if(k==="lv")renderTerreno();else{renderRecs(F);renderRialzo(F);c3Suolo()}return}
