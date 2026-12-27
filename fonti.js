@@ -2654,6 +2654,23 @@ const FONTI =
   ],
   "verificato": "2026-12-20"
  },
+ "saraceno.y": {
+  "cit": "With good management and favorable weather, buckwheat should yield 1,200 to 1,600 pounds/acre in a cool, moist climate",
+  "lv": "calc",
+  "nota": "Resa di granella del grano saraceno (clima fresco e umido, buona gestione): 1.200–1.600 lb/acre, punto medio 1.400 lb/acre × 0,453592 kg/lb ÷ 4.046,86 m²/acre = 0,157 kg/m². L'intervallo è quello «tipico» delle prove (500–2.000 lb/acre = 0,056–0,224 kg/m²). Dati di Wisconsin e Minnesota (1989): per Entracque è plausibile, per Cambiano (più caldo e asciutto) la fonte avverte che caldo e siccità in fioritura riducono la resa.",
+  "punto": "Sezione «VI. Yield Potential and Performance Results» (lb/acre)",
+  "range": [
+   0.056,
+   0.224
+  ],
+  "range_cit": "Buckwheat yields in Wisconsin and Minnesota typically range from 500 to 2,000 pounds/acre.",
+  "range_nota": "500 lb/acre × 0,453592 ÷ 4.046,86 = 0,056 kg/m²; 2.000 lb/acre × 0,453592 ÷ 4.046,86 = 0,224 kg/m².",
+  "range_url": "https://hort.purdue.edu/newcrop/afcm/buckwheat.html",
+  "ref": "Oplinger E.S., Oelke E.A., Brinkman M.A., Kelling K.A., Buckwheat, Alternative Field Crops Manual, Purdue University NewCrop / Univ. of Wisconsin-Madison e Univ. of Minnesota, 1989",
+  "url": "https://hort.purdue.edu/newcrop/afcm/buckwheat.html",
+  "valore": 0.157,
+  "verificato": "2026-12-27"
+ },
  "spinacio.kc": {
   "cit": "Spinach 1.00 0.95 0.3",
   "lv": "fonte",
