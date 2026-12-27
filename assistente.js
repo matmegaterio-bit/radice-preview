@@ -187,7 +187,7 @@
       + note("Basato sui dati attuali del terreno e del progetto. Verifica sempre i pallini «segnaposto» prima di decidere.");
   };
   A.specie = (F, s) => {
-    const P = k => s.par[k], f = k => FO()[s.id + "." + k], row = (lab, v, k) => `<li>${lab}: <b>${v}</b> ${chip(srcLv(s.id + "." + k))}${f(k) && f(k).range ? ` <span class="as-n">(fonte: ${E(fmtR(f(k).range))})</span>` : ""}</li>`;
+    const P = k => s.par[k], f = k => FO()[s.id + "." + k], row = (lab, v, k) => `<li>${lab}: <b>${v}</b> ${chip(srcLv(s.id + "." + k))}${f(k) && f(k).range ? ` <span class="as-n">(${f(k).range_tipo === "parziale" ? "fonte parziale" : "fonte"}: ${E(fmtR(f(k).range))})</span>` : ""}</li>`;
     const L = [];
     if (P("cyc")) L.push(`<li>In campo: <b>${E(MNL[P("cyc")[0] - 1])} – ${E(MNL[P("cyc")[1] - 1])}</b>, raccolta ${E(MNL[P("hv")[0] - 1])} – ${E(MNL[P("hv")[1] - 1])}</li>`);
     if (P("y")) L.push(row("Resa", nf(P("y"), 2) + " kg/m²", "y"));

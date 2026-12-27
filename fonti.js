@@ -426,7 +426,7 @@ const FONTI =
  "castagno.yt": {
   "cit": "A produção foi 27% superior nas árvores regadas (48 kg/árvore) do que em NI (38 kg/árvore)",
   "lv": "fonte",
-  "nota": "Resa per albero di castagni europei (Castanea sativa) adulti in castagneti del Portogallo (articolo sui «castanheiros adultos»): 38 kg/albero senza irrigazione (NI = non irrigati, come nel titolo «soutos não regados») e 48 kg/albero con irrigazione. Si usa 38 perché Entracque è in asciutto. L'intervallo 38–48 è la differenza tra non irrigato e irrigato (non la variazione tra annate né tra siti): per Entracque (900 m, varietà Marrone di Chiusa Pesio, Garrone rosso) la resa vera può uscirne, quindi l'intervallo è probabilmente stretto. Età e densità degli alberi non sono nel riassunto della pagina. Il valore precedente (20 kg) era un segnaposto. Letto con web-fetch (pagina HTML del riassunto; il PDF non è leggibile); verifica a posteriori di Gemini da fare.",
+  "nota": "Resa per albero di castagni europei (Castanea sativa) adulti in castagneti del Portogallo (articolo sui «castanheiros adultos»): 38 kg/albero senza irrigazione (NI = non irrigati, come nel titolo «soutos não regados») e 48 kg/albero con irrigazione. Si usa 38 perché Entracque è in asciutto. L'intervallo 38–48 è la differenza tra non irrigato e irrigato (non la variazione tra annate né tra siti): per Entracque (900 m, varietà Marrone di Chiusa Pesio, Garrone rosso) la resa vera può uscirne, quindi è marcato parziale. Età e densità degli alberi non sono nel riassunto della pagina. Il valore precedente (20 kg) era un segnaposto. Riconfermato in modo indipendente (Gemini, 27/12/2026).",
   "punto": "Riassunto (abstract) della pagina dell'articolo, frase sulla produzione per albero (kg/árvore); DOI 10.19084/RCA17233",
   "range": [
    38,
@@ -439,7 +439,7 @@ const FONTI =
   "ref": "Mota M., Pinto T., Marques T., Borges A., Caço J., Raimundo F., Gomes-Laranjo J., Estudo de rentabilidade entre dois sistemas de rega em castanheiros adultos e comparação com soutos não regados, Revista de Ciências Agrárias 41(1), 2018",
   "url": "https://revistas.rcaap.pt/rca/article/view/16645",
   "valore": 38,
-  "verificato": null
+  "verificato": "2026-12-27"
  },
  "cavolo.kc": {
   "cit": "Cabbage 1.05 0.95 0.4",
@@ -726,12 +726,12 @@ const FONTI =
  "clima.entracque_correzione_quota_c": {
   "cit": "Yearly lapse rates ranging from ?0.54° to ?0.58°C (100 m)?1 were obtained.",
   "lv": "calc",
-  "nota": "STIMA, non misura. Correzione delle temperature di Entracque per la quota: -2,4 °C (intervallo -3,7…-1,1). Come: la quota del paese (895 m) è letta dal rilievo dell'app; Cambiano (253 m) fa da riferimento perché la serie CHELSA 1981–2010 è la stessa fonte (media annua 12,84 °C). Temperatura attesa a 895 m = 12,84 - 0,56 x (895-253)/100 = 9,24 °C (gradiente -0,56, metà dell'intervallo -0,54…-0,58 °C/100 m). La media annua CHELSA di Entracque nell'app era 11,675 °C, quindi correzione = 9,24 - 11,675 = -2,4 °C (a quota di partenza della serie ≈ 460 m). Incertezza ±1,3 °C: ±0,9 per la quota di partenza (non registrata dal vecchio Radice) e ±1 dichiarato dalla fonte sulla singola stazione. Quota 895 m = paese; Matteo ha confermato il 27/12/2026 che il terreno di Entracque è a circa 900 m (richiesta Q-ENT1). Dal 27/12 l'app sposta poi le temperature di ogni terreno o punto scelto sulla mappa con lo stesso gradiente (-0,56 °C/100 m, tra -0,54 e -0,58) rispetto alla quota di riferimento della serie (Entracque 895 m, Cambiano 253 m, Diano ~0 m: quota del paese dal rilievo). La pioggia non è corretta per la quota (nessuna fonte verificata). Vale come correzione uniforme su tutti i mesi: la fonte dice solo che il gradiente è maggiore d'estate, senza numeri.",
+  "nota": "STIMA, non misura. Correzione delle temperature di Entracque per la quota: -2,4 °C (intervallo -3,7…-1,1). Come: la quota del paese (895 m) è letta dal rilievo dell'app; Cambiano (253 m) fa da riferimento perché la serie CHELSA 1981–2010 è la stessa fonte (media annua 12,84 °C). Temperatura attesa a 895 m = 12,84 - 0,56 x (895-253)/100 = 9,24 °C (gradiente -0,56, metà dell'intervallo -0,54…-0,58 °C/100 m). La media annua CHELSA di Entracque nell'app era 11,675 °C, quindi correzione = 9,24 - 11,675 = -2,4 °C (a quota di partenza della serie ≈ 460 m). Incertezza ±1,3 °C: ±0,9 per la quota di partenza (non registrata dal vecchio Radice) e ±1 dichiarato dalla fonte sulla singola stazione. Quota 895 m = paese; Matteo ha confermato il 27/12/2026 che il terreno di Entracque è a circa 900 m (richiesta Q-ENT1). Dal 27/12 l'app sposta poi le temperature di ogni terreno o punto scelto sulla mappa con lo stesso gradiente (-0,56 °C/100 m, tra -0,54 e -0,58) rispetto alla quota di riferimento della serie (Entracque 895 m, Cambiano 253 m, Diano ~0 m: quota del paese dal rilievo). La pioggia non è corretta per la quota (nessuna fonte verificata). Vale come correzione uniforme su tutti i mesi: la fonte dice solo che il gradiente è maggiore d'estate, senza numeri. Gradiente e calcolo verificati in modo indipendente (Gemini, 27/12/2026).",
   "punto": "Abstract (gradiente annuo); calcolo dell'agente sulle serie CLIM di index.html",
   "ref": "Rolland C., Spatial and Seasonal Variations of Air Temperature Lapse Rates in Alpine Regions, Journal of Climate 16(7), 2003",
   "url": "https://bibbase.org/network/publication/rolland-spatialandseasonalvariationsofairtemperaturelapseratesinalpineregions",
   "valore": -2.4,
-  "verificato": null
+  "verificato": "2026-12-27"
  },
  "clima.imperia_pioggia_media_mm": {
   "cit": "Tabella 1 – andamento in mm di precipitazione annua cumulata e temperatura media dell'aria in °C nei quattro capoluoghi regionali. ... Imperia Osservatorio Meteo sismico",
@@ -1990,7 +1990,7 @@ const FONTI =
  "nocciolo.yt": {
   "cit": "Yield (kg tree−1) ... Tonda Gentile 2.23 ± 0.65",
   "lv": "fonte",
-  "nota": "Resa per pianta del nocciolo Tonda Gentile (sinonimo: Tonda Gentile delle Langhe o Trilobata, dichiarato nella stessa pagina: «'Tonda Gentile' (synonym Tonda Gentile delle Langhe or Tonda Gentile Trilobata)»). Media di quattro anni di piante adulte in piena produzione (impianto del 2000, 5,0 m × 4,0 m = 500 piante/ha) a Caprarola (VT), 570 m s.l.m. L'intervallo 1,58–2,88 è media ± deviazione standard tra gli anni (2,23 ± 0,65): misura la variazione da un anno all'altro, non la differenza tra siti. Coerenza: 2,23 kg × 500 piante/ha ≈ 1,1 t/ha l'anno, vicino alla media piemontese ISTAT 2022 (1,47 t/ha). Il valore precedente (3 kg) era un segnaposto. Letto con web-fetch da un sub-agente (tabella 1 e testo, coerenti tra loro); verifica a posteriori di Gemini ancora da fare.",
+  "nota": "Resa per pianta del nocciolo Tonda Gentile (sinonimo: Tonda Gentile delle Langhe o Trilobata, dichiarato nella stessa pagina: «'Tonda Gentile' (synonym Tonda Gentile delle Langhe or Tonda Gentile Trilobata)»). Media di quattro anni di piante adulte in piena produzione (impianto del 2000, 5,0 m × 4,0 m = 500 piante/ha) a Caprarola (VT), 570 m s.l.m. L'intervallo 1,58–2,88 è media ± deviazione standard tra gli anni (2,23 ± 0,65): misura la variazione da un anno all'altro, non la differenza tra siti (gli autori segnalano che a Caprarola Tonda Gentile ha reso meno che nell'areale piemontese). Coerenza: 2,23 kg × 500 piante/ha ≈ 1,1 t/ha l'anno, vicino alla media piemontese ISTAT 2022 (1,47 t/ha). Il valore precedente (3 kg) era un segnaposto. Riconfermato in modo indipendente (Gemini, 27/12/2026).",
   "punto": "Tabella 1, colonna «Yield (kg tree−1)», valori «mean ± SD of four–year determinations»; sez. 2.1 (sesto 5,0 × 4,0 m) e Conclusions (500 plants ha−1)",
   "range": [
    1.58,

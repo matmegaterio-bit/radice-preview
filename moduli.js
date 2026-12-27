@@ -1009,7 +1009,8 @@ window.RADICE_MODULI = (function () {
       var id = spId ? spId.sp : null;
       var yKey = id ? id + (r.k === "tree" ? ".yt" : ".y") : null;
       var yVer = yKey ? fv(yKey) : null;
-      var yRng = yKey ? frange(yKey) : null;
+      var yFe = yKey ? fe(yKey) : null;
+      var yRng = (yKey && !(yFe && yFe.range_tipo === "parziale")) ? frange(yKey) : null;
       var spObj = id ? getSP()[id] : null;
       var baseY = yVer != null ? yVer : (spObj && spObj.par ? (r.k === "tree" ? spObj.par.yt : spObj.par.y) : null);
       var scale = (baseY > 0 && r.kg >= 0) ? (r.kg / baseY) : 0;
