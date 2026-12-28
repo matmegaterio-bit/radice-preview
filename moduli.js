@@ -679,6 +679,11 @@ window.RADICE_MODULI = (function () {
 
     var activeIds = {};
     (F.beds || []).forEach(function (b) { (b.crops || []).forEach(function (c) { activeIds[c.sp] = true; }); });
+    var act = (F && F.act) || {};
+    var phEff = F.soil.ph + (act.calce ? 0.5 : 0) - (act.zolfo ? 0.3 : 0);
+    var estPh = soilEstPh(F.soil);
+    var cfFn = typeof climFit === "function" ? climFit : (typeof window.climFit === "function" ? window.climFit : null);
+    var yrFn = typeof yieldRangeOf === "function" ? yieldRangeOf : (typeof window.yieldRangeOf === "function" ? window.yieldRangeOf : null);
 
     Object.keys(SP).forEach(function (id) {
       var s = SP[id];
@@ -689,25 +694,38 @@ window.RADICE_MODULI = (function () {
       var hrVal = s.par && s.par.hr;
       if (!Number.isFinite(yVal) || !Number.isFinite(hrVal) || hrVal <= 0) return;
 
+      var yr = yrFn ? yrFn(id, false, yVal, yVal) : { lo: yVal * 0.7, hi: yVal * 1.2, rngLv: "ipotesi" };
       var userPrice = (prices[id] !== "" && prices[id] != null && Number.isFinite(+prices[id]) && +prices[id] > 0) ? +prices[id] : null;
       var phKey = id + ".ph";
       var phVer = fv(phKey);
       var phRng = Array.isArray(phVer) ? phVer : s.par.ph;
-      var phOk = !Array.isArray(phRng) || (F.soil.ph >= phRng[0] - 0.3 && F.soil.ph <= phRng[1] + 0.3);
+      var phOk = !Array.isArray(phRng) || (phEff >= phRng[0] - 0.3 && phEff <= phRng[1] + 0.3);
+      var phUncertain = phOk && !!(estPh && Array.isArray(phRng) && (estPh[0] < phRng[0] - 0.3 || estPh[1] > phRng[1] + 0.3));
+      var cf = cfFn ? cfFn(id, F.terr, F.e) : { f: "ok", why: "" };
 
       rows.push({
         id: id,
         name: s.n,
         active: !!activeIds[id],
         yVal: yVal,
+        yLo: yr.lo,
+        yHi: yr.hi,
+        rngLv: yr.rngLv || "ipotesi",
         yVerified: yVer != null,
         yKey: yKey,
         hrVal: hrVal,
         kgPerHour: yVal / hrVal,
+        kgPerHourLo: yr.lo / hrVal,
+        kgPerHourHi: yr.hi / hrVal,
         userPrice: userPrice,
         eurM2: userPrice != null ? yVal * userPrice : null,
+        eurM2Lo: userPrice != null ? yr.lo * userPrice : null,
+        eurM2Hi: userPrice != null ? yr.hi * userPrice : null,
         eurHour: userPrice != null ? (yVal * userPrice) / hrVal : null,
-        phOk: phOk
+        phOk: phOk,
+        phUncertain: phUncertain,
+        climFit: cf.f,
+        climWhy: cf.why
       });
     });
 
@@ -1508,19 +1526,30 @@ window.RADICE_MODULI = (function () {
   function renderOpportunitaHTML(F, R, fd) {
     var opp = calcOpportunita(F, R, fd.oppPrices);
     var shown = opp.rows.slice(0, 10);
+    var shownIds = {};
+    shown.forEach(function (r) { shownIds[r.id] = true; });
+    opp.rows.forEach(function (r) { if (r.active && !shownIds[r.id]) shown.push(r); });
     return '<div class="card full" data-c3-card="opportunita">' +
       '<p class="eyebrow">Costo opportunità · scelta colture</p>' +
       '<h3>Cosa rende di più per m² e per ora del tuo tempo</h3>' +
-      '<p class="sub">Confronta le colture nel progetto con le alternative da aiuola. Inserisci il tuo prezzo (€/kg) se vuoi vedere anche €/m².</p>' +
+      '<p class="sub">Confronta le colture nel progetto con le alternative da aiuola, tenendo conto di clima e pH del terreno. Inserisci il tuo prezzo (€/kg) se vuoi vedere anche €/m² con fascia.</p>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Coltura</th><th class="n">kg/m²</th><th class="n">kg/ora</th><th class="n">Tuo €/kg</th><th class="n">€/m²</th></tr></thead><tbody>' +
       shown.map(function (r) {
-        return "<tr><td><b>" + esc(r.name) + "</b>" + (r.active ? ' <span class="tag good">in progetto</span>' : "") + (!r.phOk ? ' <span class="tag mid">pH</span>' : "") + "</td>" +
-          '<td class="n">' + nf(r.yVal, 2) + badge(r.yKey) + "</td>" +
-          '<td class="n">' + nf(r.kgPerHour, 1) + '</td>' +
+        var dY = r.yVal < 0.01 ? 4 : 2;
+        var tags = (r.active ? ' <span class="tag good">in progetto</span>' : "") +
+          (r.climFit === "no" ? ' <span class="tag bad" title="' + esc(r.climWhy) + '">clima no</span>' : (r.climFit === "risk" ? ' <span class="tag mid" title="' + esc(r.climWhy) + '">clima</span>' : "")) +
+          (!r.phOk ? ' <span class="tag mid">pH</span>' : (r.phUncertain ? ' <span class="tag mid">pH incerto</span>' : ""));
+        var rngTip = r.rngLv === "fonte" ? "intervallo da fonte" : "forchetta ipotetica";
+        var eurCell = r.eurM2 != null
+          ? eur(r.eurM2) + tuoBadge() + '<br><span class="dim">' + eur(r.eurM2Lo) + "–" + eur(r.eurM2Hi) + "</span>"
+          : "—";
+        return "<tr><td><b>" + esc(r.name) + "</b>" + tags + "</td>" +
+          '<td class="n">' + nf(r.yVal, dY) + badge(r.yKey) + '<br><span class="dim">' + nf(r.yLo, dY) + "–" + nf(r.yHi, dY) + badge(r.rngLv === "fonte" ? r.yKey : "__ip__", r.rngLv, rngTip) + "</span></td>" +
+          '<td class="n">' + nf(r.kgPerHour, 1) + '<br><span class="dim">' + nf(r.kgPerHourLo, 1) + "–" + nf(r.kgPerHourHi, 1) + "</span></td>" +
           '<td class="n"><input type="number" min="0" max="200" step="0.5" placeholder="—" data-c3-opp="' + esc(r.id) + '" value="' + esc(fd.oppPrices[r.id] != null ? fd.oppPrices[r.id] : "") + '"></td>' +
-          '<td class="n">' + (r.eurM2 != null ? eur(r.eurM2) + tuoBadge() : "—") + "</td></tr>";
+          '<td class="n">' + eurCell + "</td></tr>";
       }).join("") + "</tbody></table></div>" +
-      '<p class="note">Nessun prezzo di mercato inventato: €/m² appare solo sui prezzi inseriti da te. Le ore/m² sono ancora segnaposto.</p>' +
+      '<p class="note">Le fasce su kg/m², kg/ora e €/m² usano l\'intervallo della fonte dove verificato e non parziale, altrimenti una forchetta ipotetica (−30%/+20%). Nessun prezzo di mercato inventato: €/m² appare solo sui prezzi inseriti da te. Le ore/m² sono ancora segnaposto.</p>' +
     "</div>";
   }
 

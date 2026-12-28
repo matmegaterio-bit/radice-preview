@@ -188,8 +188,11 @@ window.RADICE_SCENARI = (function () {
 
   /* Etichette leggibili in italiano per tutte le chiavi di modulo nel registro Qualità dei dati */
   var LABELS = {
+    "agrumi.ph": "Agrumi (generale): pH",
+    "agrumi.tmin": "Agrumi (generale): temperatura minima tollerata (°C)",
     "clima.albedo_prato_rif": "Clima: albedo prato di riferimento (FAO-56)",
     "clima.decile_secco_max_perc": "Clima: soglia decile anno secco (%)",
+    "clima.entracque_correzione_quota_c": "Clima Entracque: correzione quota (gradiente alpino, °C)",
     "clima.imperia_pioggia_media_mm": "Clima Imperia: pioggia media annua (mm)",
     "clima.imperia_secco_pioggia_var_perc": "Clima Imperia: variazione pioggia anno secco (%)",
     "clima.imperia_secco_t_anomalia_c": "Clima Imperia: anomalia termica anno secco (°C)",

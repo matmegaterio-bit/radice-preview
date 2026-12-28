@@ -27,7 +27,7 @@
       } else if (P("tmin") != null && C.absMin < P("tmin")) why.push(`inverno più freddo di ${nf(P("tmin"))} °C`);
       if (P("ch") && C.chillTot < P("ch") * .8) why.push(`poche ore di freddo (${nf(C.chillTot)} su ~${nf(P("ch"))})`);
       const r = P("ph");
-      if (r && (ph < r[0] - .5 || ph > r[1] + .5)) why.push(`pH ${nf(ph, 1)} fuori da ${nf(r[0], 1)}–${nf(r[1], 1)}`);
+      if (r && (ph < r[0] - .3 || ph > r[1] + .3)) why.push(`pH ${nf(ph, 1)} fuori da ${nf(r[0], 1)}–${nf(r[1], 1)}`);
       out.push({ s, ok: !why.length, why, solid: SOLID.has(srcLv(s.id + ".tmin")) || SOLID.has(srcLv(s.id + ".ph")) });
     }
     return out;
@@ -109,9 +109,13 @@
     if (m.tPm) extra.push(`l'incertezza di quota (±${nf(m.tPm, 1)} °C${m.nTBand ? `, allarga ${m.nTBand} colture` : ""})`);
     if (m.sPh) extra.push(`la fascia pH del suolo stimato (${nf(m.sPh[0], 1)}–${nf(m.sPh[1], 1)}${m.nSBand ? `, allarga ${m.nSBand} colture` : ""})`);
     if (m.nCBand) extra.push(`quota e suolo insieme (+${m.nCBand})`);
+    const spObs = window.RADICE_MODULI ? RADICE_MODULI.calcPlausibilita(F, m, RADICE_MODULI.fieldData(F.id), S.opt).withObsCount : 0;
+    const spNote = spObs > 0
+      ? `Hai già registrato raccolti reali per ${spObs} coltur${spObs === 1 ? "a" : "e"} in «Prevedi → Sperimenta»: nel blocco «Metodo M1» l'intervallo è già aggiornato con i tuoi dati.`
+      : "In «Prevedi → Sperimenta», inserendo i tuoi raccolti reali l'intervallo si restringe.";
     return `<p>Raccolto stimato all'anno ${S.opt.year}: <b>${kg(c)}</b>, probabile tra <b>${kg(lo)}</b> e <b>${kg(hi)}</b>.</p>`
       + `<ul>${top.map(r => `<li>${E(r.label)}: ${kg(r.kg)} (${kg(r.loA)}–${kg(r.hiA)}) ${chip(r.yLv || "seg")}</li>`).join("")}</ul>`
-      + note(`L'intervallo unisce annata sfavorevole/favorevole, intervalli delle fonti (${m.nRangeFonte}/${m.rows.length} colture con intervallo da fonte, le altre con forchetta ipotetica)${extra.length ? " e " + extra.join(", ") : ""}. In «Prevedi → Sperimenta», inserendo i tuoi raccolti reali l'intervallo si restringe.`);
+      + note(`L'intervallo unisce annata sfavorevole/favorevole, intervalli delle fonti (${m.nRangeFonte}/${m.rows.length} colture con intervallo da fonte, le altre con forchetta ipotetica)${extra.length ? " e " + extra.join(", ") : ""}. ${spNote}`);
   };
   A.acqua = F => {
     const Y = annate(F), a = Y.media;
@@ -222,8 +226,8 @@
     const P = k => s.par[k], f = k => FO()[s.id + "." + k], row = (lab, v, k) => `<li>${lab}: <b>${v}</b> ${chip(srcLv(s.id + "." + k))}${f(k) && f(k).range ? ` <span class="as-n">(${f(k).range_tipo === "parziale" ? "fonte parziale" : "fonte"}: ${E(fmtR(f(k).range))})</span>` : ""}</li>`;
     const L = [];
     if (P("cyc")) L.push(`<li>In campo: <b>${E(MNL[P("cyc")[0] - 1])} – ${E(MNL[P("cyc")[1] - 1])}</b>, raccolta ${E(MNL[P("hv")[0] - 1])} – ${E(MNL[P("hv")[1] - 1])}</li>`);
-    if (P("y")) L.push(row("Resa", nf(P("y"), 2) + " kg/m²", "y"));
-    if (P("yt")) L.push(row("Resa a regime", nf(P("yt"), P("yt") < 10 ? 1 : 0) + " kg/pianta", "yt"));
+    if (P("y")) L.push(row("Resa", nf(P("y"), P("y") < 0.01 ? 4 : 2) + " kg/m²", "y"));
+    if (P("yt")) L.push(row("Resa a regime", nf(P("yt"), P("yt") < 10 ? (Math.round(P("yt") * 100) % 10 ? 2 : 1) : 0) + " kg/pianta", "yt"));
     if (P("bear") && P("yt")) L.push(row("Primo raccolto", "anno " + nf(P("bear")), "bear"));
     if (P("H") && P("D")) L.push(`<li>Taglia a regime: <b>${nf(P("H"), 1)} m H × ${nf(P("D"), 1)} m chioma</b> ${chip(srcLv(s.id + ".H"))}</li>`);
     if (P("ph")) L.push(row("pH ideale", nf(P("ph")[0], 1) + "–" + nf(P("ph")[1], 1), "ph"));
