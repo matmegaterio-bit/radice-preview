@@ -325,10 +325,17 @@ const FONTI =
   "lv": "calc",
   "nota": "Resa media commerciabile Green Globe Improved = 1,63 lb/pianta = 0,7394 kg/pianta; normalizzata al sesto carciofo.sp x carciofo.rw = 1,524 x 1,524 m (2,323 m2/pianta) -> 0,73936 / 2,32258 = 0,32 kg/m2 (a sesto fitto annuale 24 x 60 in corrisponde a 0,80 kg/m2).",
   "punto": "Table 3. Artichoke yield ranges on black plastic by cultivar, riga Green Globe Improved, colonna Average (lb/plant)",
+  "range": [
+   0.19,
+   0.32
+  ],
+  "range_cit": "Green Globe Improved 1.63 4.75 ... Wonder 0.98 4.09",
+  "range_nota": "Estremi delle medie per cultivar della stessa tabella (colonna Average, lb/pianta): Wonder 0,98 lb = 0,4445 kg -> 0,4445/2,3226 = 0,19 kg/m2; Green Globe Improved 1,63 lb -> 0,32 kg/m2. ATTENZIONE: prova nel Maine con carciofo coltivato come annuale da seme (pagina: «grown as annuals from seed»), piante a 24 in sulla fila; un carciofo perenne ben stabilito in Liguria può rendere di più: il valore è una stima prudente (limite basso), non una media locale.",
+  "range_url": "https://extension.umaine.edu/highmoor/resources-by-crop/artichoke/northeast-2021/",
   "ref": "Ginakes P., Hutton M., Handley D., University of Maine Cooperative Extension, 2024",
   "url": "https://extension.umaine.edu/highmoor/resources-by-crop/artichoke/northeast-2021/",
   "valore": 0.32,
-  "verificato": null
+  "verificato": "2026-12-28"
  },
  "carota.kc": {
   "cit": "Carrots 1.05 0.95 0.3",
